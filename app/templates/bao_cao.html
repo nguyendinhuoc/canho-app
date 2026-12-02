@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Báo cáo kỳ {{ bc.ky }}{% endblock %}
+{% block content %}
+<h1>Báo cáo phải thu – thực thu – công nợ kỳ {{ bc.ky }}</h1>
+<form method="get" class="dong khong-in"><div class="hang"><div><label for="ky">Kỳ (MM/YYYY)</label><input id="ky" name="ky" value="{{ bc.ky }}"></div><div><button class="chinh">Xem</button></div></div></form>
+<div class="luoi">
+  <div class="the"><div class="nho">Phải thu</div><div class="so">{{ bc.phai_thu|vnd }}</div></div>
+  <div class="the"><div class="nho">Thực thu</div><div class="so">{{ bc.thuc_thu|vnd }}</div></div>
+  <div class="the"><div class="nho">Công nợ</div><div class="so">{{ bc.cong_no|vnd }}</div></div>
+</div>
+<div class="cuon">
+<table class="the-bang">
+  <thead><tr><th>Hóa đơn</th><th>Căn hộ</th><th class="so-tien">Phải thu</th><th class="so-tien">Thực thu</th><th class="so-tien">Công nợ</th><th>Trạng thái</th></tr></thead>
+  <tbody>
+  {% for r in bc.dong %}
+    <tr><td data-nhan="Hóa đơn"><a href="{{ url_for('finance.chi_tiet', hd_id=r.id) }}">{{ r.ma_hoa_don }}</a></td><td data-nhan="Căn hộ">{{ r.ma_can_ho }}</td>
+      <td data-nhan="Phải thu" class="so-tien">{{ r.tong_tien|vnd }}</td><td data-nhan="Thực thu" class="so-tien">{{ r.thuc_thu|vnd }}</td>
+      <td data-nhan="Công nợ" class="so-tien">{{ r.cong_no|vnd }}</td><td data-nhan="Trạng thái"><span class="nhan {{ r.trang_thai }}">{{ TRANG_THAI_HD[r.trang_thai] }}</span></td></tr>
+  {% else %}<tr><td colspan="6">Không có hóa đơn trong kỳ</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+<button class="phu khong-in" onclick="window.print()">In báo cáo</button>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Hóa đơn{% endblock %}
+{% block content %}
+<h1>Hóa đơn</h1>
+<div class="cuon">
+<table class="the-bang">
+  <thead><tr><th>Mã hóa đơn</th><th>Kỳ</th><th>Căn hộ</th>{% if g.tk.vai_tro == 'QuanLy' %}<th>Khách thuê</th>{% endif %}
+    <th class="so-tien">Phải thu</th><th class="so-tien">Đã thu</th><th class="so-tien">Còn phải trả</th><th>Trạng thái</th></tr></thead>
+  <tbody>
+  {% for h in hoa_don %}
+    <tr>
+      <td data-nhan="Mã"><a href="{{ url_for('finance.chi_tiet', hd_id=h.id) }}">{{ h.ma_hoa_don }}</a></td>
+      <td data-nhan="Kỳ">{{ h.ky }}</td>
+      <td data-nhan="Căn hộ">{{ h.ma_can_ho }}</td>
+      {% if g.tk.vai_tro == 'QuanLy' %}<td data-nhan="Khách thuê">{{ h.ho_ten }}</td>{% endif %}
+      <td data-nhan="Phải thu" class="so-tien">{{ h.tong_tien|vnd }}</td>
+      <td data-nhan="Đã thu" class="so-tien">{{ h.thuc_thu|vnd }}</td>
+      <td data-nhan="Còn phải trả" class="so-tien">{{ h.cong_no|vnd }}</td>
+      <td data-nhan="Trạng thái"><span class="nhan {{ h.trang_thai }}">{{ TRANG_THAI_HD[h.trang_thai] }}</span></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8">Không có dữ liệu</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

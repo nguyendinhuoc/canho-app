@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Hóa đơn {{ ct.hoa_don.ma_hoa_don }}{% endblock %}
+{% block content %}
+{% set h = ct.hoa_don %}
+{% set ten_km = {'TienThue': 'Tiền thuê', 'Dien': 'Điện (kWh)', 'Nuoc': 'Nước (m³)', 'DichVuKhac': 'Phí dịch vụ'} %}
+<div class="the">
+  <h1>Hóa đơn {{ h.ma_hoa_don }} <span class="nhan {{ h.trang_thai }}">{{ TRANG_THAI_HD[h.trang_thai] }}</span></h1>
+  <div class="nho">Kỳ {{ h.ky }} · Căn hộ {{ h.ma_can_ho }} · Hợp đồng {{ h.ma_hop_dong }} · Khách thuê {{ h.ho_ten }} · Hạn thanh toán {{ h.han_thanh_toan }}</div>
+  <h2>Các khoản thu</h2>
+  <table>
+    <thead><tr><th>Khoản mục</th><th class="so-tien">Số lượng</th><th class="so-tien">Đơn giá</th><th class="so-tien">Thành tiền</th></tr></thead>
+    <tbody>
+    {% for c in ct.chi_tiet %}
+      <tr><td>{{ ten_km[c.khoan_muc] }}</td><td class="so-tien">{{ '%g' % c.so_luong }}</td><td class="so-tien">{{ c.don_gia|vnd }}</td><td class="so-tien">{{ c.thanh_tien|vnd }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="luoi" style="margin-top:12px">
+    <div><div class="nho">Tổng phải thu</div><div class="so">{{ ct.phai_thu|vnd }}</div></div>
+    <div><div class="nho">Đã thu</div><div class="so">{{ ct.thuc_thu|vnd }}</div></div>
+    <div><div class="nho">Còn phải trả</div><div class="so">{{ ct.cong_no|vnd }}</div></div>
+  </div>
+  <h2>Lịch sử thanh toán</h2>
+  <table>
+    <thead><tr><th>Lần</th><th>Ngày</th><th>Hình thức</th><th class="so-tien">Số tiền</th><th>Ghi chú</th></tr></thead>
+    <tbody>
+    {% for t in ct.thanh_toan %}
+      <tr><td>{{ loop.index }}</td><td>{{ t.ngay_thanh_toan }}</td><td>{{ PHUONG_THUC[t.phuong_thuc] }}</td><td class="so-tien">{{ t.so_tien|vnd }}</td><td>{{ t.ghi_chu or '' }}</td></tr>
+    {% else %}
+      <tr><td colspan="5">Chưa có lần thanh toán nào</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <button class="phu khong-in" onclick="window.print()">In hóa đơn</button>
+</div>
+{% if g.tk.vai_tro == 'QuanLy' and ct.cong_no > 0 %}
+<div class="the khong-in">
+  <h2>Ghi nhận thanh toán</h2>
+  <form method="post" action="{{ url_for('finance.thanh_toan', hd_id=h.id) }}" class="dong">
+    <div class="hang">
+      <div><label for="ngay">Ngày thanh toán</label><input id="ngay" name="ngay" type="date" required></div>
+      <div><label for="so_tien">Số tiền (đồng)</label><input id="so_tien" name="so_tien" inputmode="numeric" required></div>
+      <div><label for="phuong_thuc">Hình thức</label>
+        <select id="phuong_thuc" name="phuong_thuc">{% for k, v in PHUONG_THUC.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    </div>
+    <label for="ghi_chu">Ghi chú</label><input id="ghi_chu" name="ghi_chu">
+    <button class="chinh" type="submit">Lưu</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

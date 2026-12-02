@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Không có quyền truy cập{% endblock %}
+{% block content %}
+<div class="the"><h1>Không có quyền truy cập</h1><p>{{ thong_diep }}</p><a class="nut" href="{{ url_for('auth.trang_chu') }}">Về trang chủ</a></div>
+{% endblock %}

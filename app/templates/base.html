@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Quản lý căn hộ dịch vụ{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if g.tk %}
+<header>
+  <span class="ten">Căn hộ dịch vụ</span>
+  <nav>
+    <a href="{{ url_for('auth.trang_chu') }}">Trang chủ</a>
+    <a href="{{ url_for('finance.danh_sach') }}">Hóa đơn</a>
+    <a href="{{ url_for('repair.danh_sach') }}">Sửa chữa</a>
+    {% if g.tk.vai_tro == 'QuanLy' %}<a href="{{ url_for('finance.bao_cao') }}">Báo cáo</a>{% endif %}
+  </nav>
+  <span class="nho" style="color:#dfe7f5">{{ g.tk.ten_dang_nhap }} · {{ 'Người quản lý' if g.tk.vai_tro == 'QuanLy' else 'Khách thuê' }}</span>
+  <form method="post" action="{{ url_for('auth.dang_xuat') }}"><button>Đăng xuất</button></form>
+</header>
+{% endif %}
+<main>
+  {% for loai, tn in get_flashed_messages(with_categories=true) %}
+    <div class="thong-bao {{ loai }}">{{ tn }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Yêu cầu sửa chữa mới{% endblock %}
+{% block content %}
+<div class="the">
+  <h1>{{ 'Ghi nhận yêu cầu thay khách thuê' if g.tk.vai_tro == 'QuanLy' else 'Gửi yêu cầu sửa chữa' }}</h1>
+  <form method="post" enctype="multipart/form-data" class="dong">
+    <label for="can_ho_id">Căn hộ</label>
+    <select id="can_ho_id" name="can_ho_id" required>
+      {% for c in can_ho %}<option value="{{ c.id }}" {{ 'selected' if f.get('can_ho_id')|int == c.id }}>{{ c.ma_can_ho }}</option>{% endfor %}
+    </select>
+    {% if g.tk.vai_tro == 'QuanLy' %}
+    <label for="nguon">Nguồn tiếp nhận</label>
+    <select id="nguon" name="nguon">{% for k in ['DienThoai', 'TrucTiep', 'TinNhan'] %}<option value="{{ k }}" {{ 'selected' if f.get('nguon') == k }}>{{ NGUON[k] }}</option>{% endfor %}</select>
+    {% endif %}
+    <label for="tieu_de">Tiêu đề</label><input id="tieu_de" name="tieu_de" maxlength="100" value="{{ f.get('tieu_de', '') }}" required>
+    <label for="noi_dung">Mô tả sự cố (10–1000 ký tự)</label><textarea id="noi_dung" name="noi_dung" required>{{ f.get('noi_dung', '') }}</textarea>
+    <div class="hang">
+      <div><label for="muc_uu_tien">Mức độ ưu tiên</label><select id="muc_uu_tien" name="muc_uu_tien">{% for k, v in UU_TIEN.items() %}<option value="{{ k }}" {{ 'selected' if f.get('muc_uu_tien') == k }}>{{ v }}</option>{% endfor %}</select></div>
+      <div><label for="thoi_gian_co_mat">Thời gian có mặt tại căn hộ</label><input id="thoi_gian_co_mat" name="thoi_gian_co_mat" value="{{ f.get('thoi_gian_co_mat', '') }}"></div>
+    </div>
+    <label for="anh">Ảnh sự cố (JPG/PNG, tối đa 5 ảnh, mỗi ảnh ≤ 5 MB)</label>
+    <input id="anh" name="anh" type="file" accept="image/jpeg,image/png" multiple capture="environment">
+    {% if trung %}<label><input type="checkbox" name="xac_nhan_trung" value="1" style="width:auto"> Tôi đã kiểm tra, vẫn gửi yêu cầu này</label>{% endif %}
+    <button class="chinh" type="submit">Gửi yêu cầu</button>
+  </form>
+</div>
+{% endblock %}
