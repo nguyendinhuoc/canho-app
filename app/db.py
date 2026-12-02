@@ -32,6 +32,7 @@ def now() -> str:
 
 
 def init_db(conn: sqlite3.Connection, with_demo_payments: bool = False) -> None:
+    conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA.read_text(encoding="utf-8"))
     seed(conn, with_demo_payments)
 
@@ -117,3 +118,14 @@ def seed(conn: sqlite3.Connection, with_demo_payments: bool) -> None:
         hid = conn.execute("SELECT id FROM hoa_don WHERE ma_hoa_don='HDN-202610-301'").fetchone()[0]
         for ngay, tien, pt in (("2026-11-02", 2_000_000, "ChuyenKhoan"), ("2026-11-06", 1_500_000, "ChuyenKhoan"), ("2026-11-12", 1_000_000, "TienMat")):
             finance.ghi_nhan_thanh_toan(conn, ql02, hid, tien, ngay, pt)
+        from .services import repair
+        kt01 = conn.execute("SELECT * FROM tai_khoan WHERE ten_dang_nhap='kt01'").fetchone()
+        kt02 = conn.execute("SELECT * FROM tai_khoan WHERE ten_dang_nhap='kt02'").fetchone()
+        y1 = repair.tao_yeu_cau(conn, kt01, 1, "Vòi nước bồn rửa rò rỉ", "Vòi nước bồn rửa nhỏ giọt liên tục cả ngày", "Gap",
+                                "Sau 18h các ngày trong tuần", anh=[("minh-hoa-voi-nuoc.jpg", 0)])
+        repair.chuyen_trang_thai(conn, ql01, y1["id"], "DaTiepNhan")
+        repair.phan_loai(conn, ql01, y1["id"], "Gap", "Thợ quen")
+        repair.chuyen_trang_thai(conn, ql01, y1["id"], "DangXuLy")
+        repair.chuyen_trang_thai(conn, ql01, y1["id"], "ChoXacNhan", ket_qua="Thay vòi nước mới", chi_phi=150_000, ben_chiu="ChuNha")
+        repair.tao_yeu_cau(conn, ql01, 2, "Bóng đèn phòng ngủ hỏng", "Khách gọi điện báo bóng đèn phòng ngủ không sáng", nguon="DienThoai")
+        repair.tao_yeu_cau(conn, kt02, 2, "Điều hòa chảy nước", "Điều hòa chảy nước xuống sàn khi bật chế độ lạnh")

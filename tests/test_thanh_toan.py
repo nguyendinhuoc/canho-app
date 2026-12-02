@@ -115,3 +115,14 @@ def test_TC_TT_13_giao_dien_ghi_nhan_thanh_toan(login, client, hd):
     login("kt02")
     trang = client.get(f"/hoa-don/{h}").get_data(as_text=True)
     assert "1.000.000 đ" in trang and "2.000.000 đ" in trang and "Ghi nhận thanh toán" not in trang
+
+
+def test_TC_TT_14_khoi_tao_du_lieu_minh_hoa(tmp_path):
+    """Hồi quy lỗi L-01: khởi tạo CSDL kèm các lần thanh toán minh họa (lệnh flask init-db)."""
+    import sqlite3
+    from app.db import init_db
+    c = sqlite3.connect(tmp_path / "demo.sqlite3", isolation_level=None)
+    init_db(c, with_demo_payments=True)
+    tong = c.execute("SELECT SUM(so_tien) FROM thanh_toan t JOIN hoa_don h ON h.id=t.hoa_don_id WHERE h.ky='10/2026'").fetchone()[0]
+    assert tong == 15_970_000
+    c.close()
