@@ -1,0 +1,32 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.10.11, pytest-8.3.3, pluggy-1.7.0
+rootdir: /Users/nguyentuyetmai/CNPM/canho-app
+configfile: pytest.ini
+testpaths: tests
+plugins: cov-5.0.0
+collected 52 items
+
+tests/test_phan_quyen.py .........                                       [ 17%]
+tests/test_sua_chua.py ......................                            [ 59%]
+tests/test_tai_khoan.py ......                                           [ 71%]
+tests/test_thanh_toan.py ...............                                 [100%]
+
+- generated xml file: /Users/nguyentuyetmai/CNPM/canho-app/reports/ket-qua-kiem-thu.xml -
+
+--------- coverage: platform darwin, python 3.10.11-final-0 ----------
+Name                         Stmts   Miss  Cover
+------------------------------------------------
+app/__init__.py                 36      4    89%
+app/db.py                       59     10    83%
+app/routes/__init__.py           0      0   100%
+app/routes/auth.py              52      3    94%
+app/routes/finance.py           28      1    96%
+app/routes/repair.py            75     21    72%
+app/services/__init__.py         6      0   100%
+app/services/finance.py         66      5    92%
+app/services/phan_quyen.py      33      2    94%
+app/services/repair.py         140     13    91%
+------------------------------------------------
+TOTAL                          495     59    88%
+
+============================= 52 passed in 10.41s ==============================
