@@ -1,3 +1,4 @@
 flask==3.0.3
 pytest==8.3.3
 pytest-cov==5.0.0
+pillow==10.4.0  # chỉ dùng cho scripts/chup_giao_dien.py
