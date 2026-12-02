@@ -40,3 +40,4 @@ app/
   templates/, static/ tầng giao diện (responsive, có giao diện in)
 tests/               kiểm thử tự động (pytest)
 ```
+# canho-app
