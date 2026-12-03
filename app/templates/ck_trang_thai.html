@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macro.html" import nhan with context %}
+{% block title %}Yêu cầu {{ yc.ma_tra_cuu }}{% endblock %}
+{% block content %}
+{% set buoc = {'ChoXacNhan': 2, 'DaHenLich': 2, 'DongYThue': 3, 'DaChot': 3, 'ChoKy': 5, 'DaKy': 6}.get(yc.trang_thai, 2) %}
+{% if yc.trang_thai not in ('DaHuy', 'KhongThue') %}{% include "_cac_buoc.html" %}{% endif %}
+<div class="the nhan-manh">
+  <div class="tieu-de-trang" style="margin-bottom:8px">
+    <div><div class="nho">Mã tra cứu – hãy lưu lại{% if yc.ma_lich %} · lịch {{ yc.ma_lich }}{% endif %}</div><div class="ma-tra-cuu">{{ yc.ma_tra_cuu }}</div></div>
+    {{ nhan(yc.trang_thai, TRANG_THAI_YC[yc.trang_thai]) }}
+  </div>
+  {% if yc.trang_thai == 'DaHuy' %}<div class="thong-bao loi">Lịch xem đã hủy{% if yc.ly_do_huy %}: {{ yc.ly_do_huy }}{% endif %}.</div>
+  {% elif yc.trang_thai == 'KhongThue' %}<div class="thong-bao tin">Đã ghi nhận bạn không thuê phòng này sau khi xem. Cảm ơn bạn đã quan tâm.</div>
+  {% elif yc.trang_thai == 'ChoXacNhan' %}<p>Người quản lý tòa sẽ xác nhận hoặc đổi lịch. Thông báo xác nhận sẽ hiện ở đây kèm địa chỉ và link Google Maps.</p>
+  {% elif yc.trang_thai == 'DaHenLich' %}<p>Lịch đã được xác nhận. Sau buổi xem, nếu bạn đồng ý thuê, người quản lý sẽ mở bước điền hồ sơ.</p>
+  {% endif %}
+  {% if ho_so and ho_so.trang_thai in ('ChoDien', 'DaDien') %}
+    <div class="nhom-nut"><a class="nut" href="{{ url_for('cong_khai.ho_so', ma=ho_so.ma_truy_cap) }}">Điền hồ sơ thuê</a></div>
+  {% elif ho_so and ho_so.hop_dong_id %}
+    <div class="nhom-nut"><a class="nut" href="{{ url_for('cong_khai.ho_so', ma=ho_so.ma_truy_cap) }}">Xem hồ sơ & hợp đồng PDF</a></div>
+  {% endif %}
+</div>
+{% if ds_thong_bao %}
+<div class="the">
+  <h2>Thông báo cho bạn</h2>
+  <ul class="thong-bao-ds">
+  {% for t in ds_thong_bao %}
+    <li><strong>{{ t.tieu_de }}</strong> <span class="nho">· {{ t.thoi_diem|ngay }} · {{ TRANG_THAI_GUI[t.trang_thai_gui] }}</span>
+      <div>{{ t.noi_dung|lien_ket }}</div></li>
+  {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="luoi-2">
+  <div class="the">
+    <h2>Lịch xem căn</h2>
+    <dl class="chi-doc">
+      <dt>Người gửi</dt><dd>{{ yc.ho_ten }} · {{ yc.so_dien_thoai }}{% if yc.email %} · {{ yc.email }}{% endif %}</dd>
+      <dt>Thời gian bạn đề xuất</dt><dd>{{ yc.thoi_gian_muon|ngay }}</dd>
+      <dt>Lịch đã hẹn</dt><dd>{{ yc.lich_hen|ngay if yc.lich_hen else 'Chờ người quản lý xác nhận' }}</dd>
+      {% if yc.ghi_chu %}<dt>Ghi chú</dt><dd>{{ yc.ghi_chu }}</dd>{% endif %}
+    </dl>
+  </div>
+  <div class="the">
+    <h2>Phòng {{ yc.ma_can_ho }}</h2>
+    <dl class="chi-doc">
+      <dt>Địa chỉ điểm hẹn</dt><dd>{{ yc.ten_toa }}, {{ yc.dia_chi_toa }}<br><a href="{{ link_maps }}" target="_blank" rel="noopener">📍 Mở Google Maps</a></dd>
+      <dt>Diện tích</dt><dd>{{ '%g' % yc.dien_tich }} m²</dd>
+      <dt>Giá niêm yết</dt><dd>{{ yc.gia_niem_yet|vnd }} / tháng</dd>
+    </dl>
+  </div>
+</div>
+
+{% set hd = yc.hop_dong %}
+{% if hd and hd.trang_thai != 'DaHuy' and not (ho_so and ho_so.hop_dong_id) %}
+<div class="the">
+  <h2>Hợp đồng {{ hd.ma_hop_dong }} {{ nhan(hd.trang_thai, TRANG_THAI_HOP_DONG[hd.trang_thai]) }}</h2>
+  {% if hd.trang_thai == 'Nhap' %}
+    <p>Người quản lý đã chốt căn và giữ chỗ cho bạn. Bước tiếp theo: điền thông tin Bên B (bên thuê).</p>
+  {% elif hd.trang_thai == 'ChoKy' %}
+    <p>Đã nhận thông tin Bên B. Hợp đồng <strong>chưa có hiệu lực</strong> cho đến khi hai bên ký trực tiếp và người quản lý xác nhận ngày ký. Bạn có thể xem, in bản hợp đồng để mang theo khi ký.</p>
+  {% elif hd.trang_thai == 'HieuLuc' %}
+    <p>Hợp đồng đã ký ngày {{ hd.ngay_ky|ngay }}. Người quản lý đã cấp tài khoản khách thuê cho bạn – đăng nhập để xem hóa đơn và gửi yêu cầu sửa chữa.</p>
+  {% endif %}
+  <div class="nhom-nut">
+    {% if hd.trang_thai in ('Nhap', 'ChoKy') %}<a class="nut" href="{{ url_for('cong_khai.ben_b', ma=yc.ma_tra_cuu) }}">{{ 'Điền thông tin Bên B' if hd.trang_thai == 'Nhap' else 'Sửa thông tin Bên B' }}</a>{% endif %}
+    {% if hd.trang_thai != 'Nhap' %}<a class="nut phu" href="{{ url_for('cong_khai.hop_dong', ma=yc.ma_tra_cuu) }}">Xem hợp đồng</a>{% endif %}
+    {% if hd.trang_thai == 'HieuLuc' %}<a class="nut phu" href="{{ url_for('auth.dang_nhap') }}">Đăng nhập</a>{% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

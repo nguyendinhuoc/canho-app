@@ -1,4 +1,5 @@
 .venv/
+.venv-win/
 __pycache__/
 *.pyc
 instance/
@@ -6,3 +7,5 @@ instance/
 .coverage
 htmlcov/
 reports/*.xml
+BTL_CNPM/
+.DS_Store

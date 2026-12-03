@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macro.html" import nhan with context %}
+{% block title %}Trang chủ{% endblock %}
+{% block content %}
+<h1>Xin chào, {{ kh.ho_ten }}</h1>
+{% if hop_dong %}
+  {% for h in hop_dong %}<div class="nho" style="margin:-8px 0 12px">Căn <strong>{{ h.ma_can_ho }}</strong> · hợp đồng {{ h.ma_hop_dong }} đến {{ h.ngay_ket_thuc|ngay }}</div>{% endfor %}
+{% else %}
+  <div class="thong-bao tin">Bạn không còn hợp đồng hiệu lực. Vẫn xem được hóa đơn và hợp đồng cũ.</div>
+{% endif %}
+<div class="the nhan-manh">
+  <div class="nho">Còn phải trả</div>
+  <div class="so-lon">{{ cong_no|vnd }}</div>
+  {% if moi_nhat %}
+  <div class="nho" style="margin-top:6px">Hóa đơn mới nhất {{ moi_nhat.ma_hoa_don }} (kỳ {{ moi_nhat.ky }}) · {{ moi_nhat.tong_tien|vnd }} ·
+    hạn {{ moi_nhat.han_thanh_toan|ngay }} {{ nhan(moi_nhat.trang_thai, TRANG_THAI_HD[moi_nhat.trang_thai]) }}</div>
+  <div class="nhom-nut"><a class="nut" href="{{ url_for('finance.chi_tiet', hd_id=moi_nhat.id) }}{{ '#thanh-toan' if moi_nhat.cong_no > 0 }}">{{ 'Thanh toán' if moi_nhat.cong_no > 0 else 'Xem hóa đơn' }}</a>
+    <a class="nut phu" href="{{ url_for('finance.danh_sach') }}">Tất cả hóa đơn</a></div>
+  {% else %}<div class="nho">Chưa có hóa đơn.</div>{% endif %}
+</div>
+{% if ds_thong_bao %}
+<div class="the">
+  <h2>Thông báo</h2>
+  <ul class="thong-bao-ds">{% for t in ds_thong_bao %}
+    <li><strong>{% if t.hoa_don_id %}<a href="{{ url_for('finance.chi_tiet', hd_id=t.hoa_don_id) }}">{{ t.tieu_de }}</a>{% else %}{{ t.tieu_de }}{% endif %}</strong>
+      <span class="nho">· {{ t.thoi_diem|ngay }}</span><div class="nho">{{ t.noi_dung|lien_ket }}</div></li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% if hop_dong %}<a class="nut phu" style="width:100%;margin-bottom:16px" href="{{ url_for('repair.tao_moi') }}">⚒ Báo sửa chữa</a>{% endif %}
+<div class="menu-o">
+  <a href="{{ url_for('khach.can_ho') }}"><span aria-hidden="true">▣</span>Căn hộ của tôi<small>Thông tin căn, tiện nghi</small></a>
+  <a href="{{ url_for('khach.hop_dong') }}"><span aria-hidden="true">▤</span>Hợp đồng của tôi<small>Xem, in, lịch sử gia hạn</small></a>
+  <a href="{{ url_for('finance.danh_sach') }}"><span aria-hidden="true">₫</span>Hóa đơn & thanh toán<small>{{ hoa_don|length }} hóa đơn</small></a>
+  <a href="{{ url_for('repair.danh_sach') }}"><span aria-hidden="true">⚒</span>Yêu cầu sửa chữa<small>{{ sc_mo|length }} đang mở</small></a>
+</div>
+<p class="nho" style="margin-top:16px"><a href="{{ url_for('auth.doi_mat_khau') }}">Đổi mật khẩu</a></p>
+{% endblock %}

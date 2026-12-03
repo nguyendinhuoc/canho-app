@@ -3,12 +3,14 @@
 {% block content %}
 <div class="the dang-nhap">
   <h1>Đăng nhập</h1>
-  <form method="post" class="dong">
+  <form method="post" class="dong"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="ten_dang_nhap">Tên đăng nhập</label>
-    <input id="ten_dang_nhap" name="ten_dang_nhap" autocomplete="username" required>
+    <input id="ten_dang_nhap" name="ten_dang_nhap" autocomplete="username" required value="{{ request.form.get('ten_dang_nhap', '') }}">
     <label for="mat_khau">Mật khẩu</label>
     <input id="mat_khau" name="mat_khau" type="password" autocomplete="current-password" required>
-    <button class="chinh" type="submit">Đăng nhập</button>
+    <button class="chinh" type="submit" style="width:100%;margin-top:16px">Đăng nhập</button>
   </form>
+  <p class="nho" style="margin-top:16px">Khách thuê được cấp tài khoản sau khi người quản lý xác nhận hợp đồng đã ký. Chưa thuê?
+    <a href="{{ url_for('cong_khai.can_trong') }}">Xem căn hộ trống</a> hoặc <a href="{{ url_for('cong_khai.tra_cuu') }}">tra cứu yêu cầu</a>.</p>
 </div>
 {% endblock %}

@@ -7,7 +7,7 @@
   <tbody>
   {% for y in ds %}
     <tr><td data-nhan="Mã"><a href="{{ url_for('repair.chi_tiet', yc_id=y.id) }}">{{ y.ma_yeu_cau }}</a></td><td data-nhan="Tiêu đề">{{ y.tieu_de }}</td>
-      <td data-nhan="Ngày gửi">{{ y.ngay_gui[:10] }}</td><td data-nhan="Trạng thái"><span class="nhan {{ y.trang_thai }}">{{ TRANG_THAI[y.trang_thai] }}</span></td>
+      <td data-nhan="Ngày gửi">{{ y.ngay_gui|ngay(false) }}</td><td data-nhan="Trạng thái"><span class="nhan {{ TONE.get(y.trang_thai) }}">{{ TRANG_THAI[y.trang_thai] }}</span></td>
       <td data-nhan="Kết quả">{{ y.ket_qua_xu_ly or '' }}</td><td data-nhan="Chi phí" class="so-tien">{{ y.chi_phi|vnd if y.chi_phi is not none else '' }}</td></tr>
   {% else %}<tr><td colspan="6">Không tìm thấy yêu cầu</td></tr>{% endfor %}
   </tbody>

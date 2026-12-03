@@ -1,0 +1,3 @@
+DejaVu Sans (DejaVuSans.ttf, DejaVuSans-Bold.ttf) – bản sao lấy từ gói matplotlib.
+Giấy phép: Bitstream Vera Fonts License + Arev Fonts License (cho phép sử dụng, sao chép và phân phối lại kèm phần mềm).
+Toàn văn giấy phép: https://dejavu-fonts.github.io/License.html

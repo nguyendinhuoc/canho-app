@@ -2,11 +2,12 @@
 {% block title %}{{ yc.ma_yeu_cau }}{% endblock %}
 {% block content %}
 <div class="the">
-  <h1>{{ yc.ma_yeu_cau }} · {{ yc.tieu_de }} <span class="nhan {{ yc.trang_thai }}">{{ TRANG_THAI[yc.trang_thai] }}</span></h1>
-  <div class="nho">Căn hộ {{ yc.ma_can_ho }} · Khách thuê {{ yc.ho_ten }} · Nguồn: {{ NGUON[yc.nguon_tiep_nhan] }} · Ưu tiên: {{ UU_TIEN[yc.muc_uu_tien] }} · Gửi lúc {{ yc.ngay_gui.replace('T', ' ') }}</div>
+  <h1>{{ yc.ma_yeu_cau }} · {{ yc.tieu_de }} <span class="nhan {{ TONE.get(yc.trang_thai) }}">{{ TRANG_THAI[yc.trang_thai] }}</span></h1>
+  <div class="nho">Căn hộ {{ yc.ma_can_ho }} · Khách thuê {{ yc.ho_ten }} · Nguồn: {{ NGUON[yc.nguon_tiep_nhan] }} · Ưu tiên: {{ UU_TIEN[yc.muc_uu_tien] }} · Gửi lúc {{ yc.ngay_gui|ngay }}</div>
   <p>{{ yc.noi_dung }}</p>
   {% if yc.thoi_gian_co_mat %}<p class="nho">Thời gian có mặt: {{ yc.thoi_gian_co_mat }}</p>{% endif %}
-  {% if yc.anh %}<p class="nho">Ảnh đính kèm: {{ yc.anh|length }}</p>{% endif %}
+  {% if yc.anh %}<p class="nho">Ảnh đính kèm ({{ yc.anh|length }}):
+    {% for a in yc.anh %}<a href="{{ url_for('repair.xem_anh', yc_id=yc.id, anh_id=a.id) }}" target="_blank" rel="noopener">Ảnh {{ loop.index }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
   {% if yc.nguoi_thuc_hien_sua %}<p class="nho">Người/đơn vị sửa: {{ yc.nguoi_thuc_hien_sua }}</p>{% endif %}
   {% if yc.ket_qua_xu_ly %}
     <h2>Kết quả xử lý</h2><p>{{ yc.ket_qua_xu_ly }}</p>
@@ -18,7 +19,7 @@
 <div class="the khong-in">
   <h2>Cập nhật xử lý</h2>
   {% for moi in buoc %}
-  <form method="post" action="{{ url_for('repair.cap_nhat', yc_id=yc.id) }}" class="dong" style="margin-bottom:12px">
+  <form method="post" action="{{ url_for('repair.cap_nhat', yc_id=yc.id) }}" class="dong" style="margin-bottom:12px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="trang_thai_moi" value="{{ moi }}">
     <input type="hidden" name="phien_ban" value="{{ yc.phien_ban }}">
     {% if (yc.trang_thai, moi) == ('DangXuLy', 'ChoXacNhan') %}
@@ -44,7 +45,7 @@
 {% if g.tk.vai_tro == 'QuanLy' and yc.trang_thai not in ('HoanThanh', 'TuChoi', 'DaHuy') %}
 <div class="the khong-in">
   <h2>Phân loại và ưu tiên</h2>
-  <form method="post" action="{{ url_for('repair.phan_loai', yc_id=yc.id) }}" class="dong">
+  <form method="post" action="{{ url_for('repair.phan_loai', yc_id=yc.id) }}" class="dong"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="hang">
       <div><label for="muc_uu_tien">Mức độ ưu tiên</label><select id="muc_uu_tien" name="muc_uu_tien">{% for k, v in UU_TIEN.items() %}<option value="{{ k }}" {{ 'selected' if yc.muc_uu_tien == k }}>{{ v }}</option>{% endfor %}</select></div>
       <div><label for="nguoi_thuc_hien_sua">Người/đơn vị thực hiện</label><input id="nguoi_thuc_hien_sua" name="nguoi_thuc_hien_sua" value="{{ yc.nguoi_thuc_hien_sua or '' }}"></div>
@@ -60,7 +61,7 @@
     <thead><tr><th>Thời điểm</th><th>Từ</th><th>Sang</th><th>Người thực hiện</th><th>Nội dung</th></tr></thead>
     <tbody>
     {% for l in yc.lich_su %}
-      <tr><td>{{ l.thoi_diem.replace('T', ' ') }}</td><td>{{ TRANG_THAI.get(l.trang_thai_cu, '—') }}</td><td>{{ TRANG_THAI[l.trang_thai_moi] }}</td><td>{{ l.ten_dang_nhap }}</td><td>{{ l.noi_dung or '' }}</td></tr>
+      <tr><td>{{ l.thoi_diem|ngay }}</td><td>{{ TRANG_THAI.get(l.trang_thai_cu, '—') }}</td><td>{{ TRANG_THAI[l.trang_thai_moi] }}</td><td>{{ l.ten_dang_nhap }}</td><td>{{ l.noi_dung or '' }}</td></tr>
     {% endfor %}
     </tbody>
   </table>

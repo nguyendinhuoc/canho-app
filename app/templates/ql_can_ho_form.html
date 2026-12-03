@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macro.html" import truong, nhan with context %}
+{% block title %}{{ 'Sửa căn ' ~ ch.ma_can_ho if ch else 'Thêm căn hộ' }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('quan_ly.can_ho') }}">← Căn hộ</a></p>
+<div class="tieu-de-trang"><div><h1>{{ 'Sửa căn ' ~ ch.ma_can_ho if ch else 'Thêm căn hộ' }}
+  {% if ch %}{{ nhan(ch.trang_thai, TRANG_THAI_CAN[ch.trang_thai]) }}{% endif %}</h1>
+  <div class="phu-de">{% if ch %}Trạng thái căn do luồng hợp đồng điều khiển; ở đây chỉ sửa thông tin mô tả và giá niêm yết.{% else %}Căn mới ở trạng thái Trống và hiện ngay trên trang căn hộ trống.{% endif %}</div></div></div>
+<div class="the">
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="hang">
+    {{ truong('ma_can_ho', 'Mã căn', loi, f.get('ma_can_ho'), bat_buoc=true, goi_y='Dạng CH-xxx, ví dụ CH-405' ~ ('. Không đổi được vì căn đã có lịch sử' if ch and ch.co_lich_su else '')) }}
+    {{ truong('so_can_ho', 'Số căn', loi, f.get('so_can_ho'), bat_buoc=true) }}
+    <div class="truong {{ 'co-loi' if loi.get('toa_nha') }}"><label for="toa_nha">Tòa nhà <span class="bat-buoc" aria-hidden="true">*</span></label>
+      <select id="toa_nha" name="toa_nha" required>{% for t in ds_toa %}<option value="{{ t }}" {{ 'selected' if f.get('toa_nha') == t }}>Tòa {{ t }}</option>{% endfor %}</select>
+      {% if loi.get('toa_nha') %}<div class="loi-truong">{{ loi.toa_nha }}</div>{% endif %}</div>
+  </div>
+  <div class="hang">
+    {{ truong('tang', 'Tầng', loi, f.get('tang'), bat_buoc=true, thuoc_tinh='inputmode="numeric"') }}
+    {{ truong('dien_tich', 'Diện tích (m²)', loi, ('%g' % f.dien_tich) if f.get('dien_tich') is number else f.get('dien_tich'), bat_buoc=true, thuoc_tinh='inputmode="decimal"') }}
+    {{ truong('gia_niem_yet', 'Giá niêm yết (đ/tháng)', loi, f.get('gia_niem_yet'), bat_buoc=true, thuoc_tinh='inputmode="numeric"') }}
+  </div>
+  <div class="hang">
+    {{ truong('loai', 'Loại căn', loi, f.get('loai'), goi_y='Ví dụ: Studio, 1 phòng ngủ') }}
+    {{ truong('tien_nghi', 'Tiện nghi', loi, f.get('tien_nghi'), goi_y='Ngăn cách bằng dấu chấm phẩy') }}
+  </div>
+  {{ truong('mo_ta', 'Mô tả', loi, f.get('mo_ta'), kieu='textarea') }}
+  <div class="nhom-nut"><button class="chinh">{{ 'Lưu thay đổi' if ch else 'Thêm căn hộ' }}</button>
+    <a class="nut phu" href="{{ url_for('quan_ly.can_ho') }}">Hủy</a></div>
+</form>
+</div>
+{% if ch and not ch.co_lich_su %}
+<div class="the">
+  <h2>Xóa căn hộ</h2>
+  <p class="nho">Chỉ xóa được căn nhập nhầm, chưa từng có hợp đồng, yêu cầu xem, sửa chữa hay chỉ số điện nước.</p>
+  <form method="post" action="{{ url_for('quan_ly.xoa_can_ho', can_ho_id=ch.id) }}" onsubmit="return confirm('Xóa căn {{ ch.ma_can_ho }}? Không thể hoàn tác.')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="phu">Xóa căn {{ ch.ma_can_ho }}</button></form>
+</div>
+{% endif %}
+{% endblock %}

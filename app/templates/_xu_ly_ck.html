@@ -1,0 +1,6 @@
+<form method="post" action="{{ url_for('quan_ly.xu_ly_chuyen_khoan', bao_id=b.id) }}" style="margin:0;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="tro_ve" value="{{ request.path }}">
+  <input name="ly_do" placeholder="Lý do nếu từ chối" aria-label="Lý do từ chối" style="min-height:34px;padding:4px 8px;flex:1 1 140px">
+  <button class="chinh nho-gon" name="ket_qua" value="dong_y">Xác nhận đã nhận</button>
+  <button class="nguy-hiem nho-gon" name="ket_qua" value="tu_choi">Từ chối</button>
+</form>

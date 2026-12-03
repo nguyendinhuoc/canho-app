@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macro.html" import nhan, trong_rong with context %}
+{% block title %}Hợp đồng của tôi{% endblock %}
+{% block content %}
+<h1>Hợp đồng của tôi</h1>
+{% for hd in ds %}
+<div class="the">
+  <h2>{{ hd.ma_hop_dong }} {{ nhan(hd.trang_thai, TRANG_THAI_HOP_DONG[hd.trang_thai]) }}</h2>
+  <dl class="chi-doc">
+    <dt>Căn hộ</dt><dd>{{ hd.ma_can_ho }}</dd>
+    <dt>Thời hạn</dt><dd>{{ hd.ngay_bat_dau|ngay }} – {{ hd.ngay_ket_thuc|ngay }}</dd>
+    <dt>Ngày ký</dt><dd>{{ hd.ngay_ky|ngay or '—' }}</dd>
+    <dt>Giá thuê</dt><dd>{{ hd.gia_thue|vnd }} / tháng</dd>
+    <dt>Tiền cọc</dt><dd>{% if hd.so_thang_coc %}{{ hd.so_thang_coc }} tháng = {% endif %}{{ hd.tien_coc|vnd }} · {{ TRANG_THAI_COC[hd.trang_thai_coc] }}</dd>
+    {% if hd.dieu_khoan_phien_ban %}<dt>Điều khoản</dt><dd>phiên bản {{ hd.dieu_khoan_phien_ban }} · đồng ý {{ hd.thoi_diem_dong_y|ngay }}</dd>{% endif %}
+  </dl>
+  <h3>Lịch sử gia hạn</h3>
+  {% if hd.gia_han %}
+  <table class="the-bang"><thead><tr><th>Lần</th><th>Ngày</th><th>Thời hạn mới</th><th class="so-tien">Giá thuê</th></tr></thead>
+    <tbody>{% for g_ in hd.gia_han %}<tr><td data-nhan="Lần">{{ loop.index }}</td><td data-nhan="Ngày">{{ g_.ngay_gia_han|ngay }}</td><td data-nhan="Thời hạn">{{ g_.tu_ngay|ngay }} – {{ g_.den_ngay|ngay }}</td><td data-nhan="Giá thuê" class="so-tien">{{ g_.gia_thue|vnd }}</td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="nho">Chưa gia hạn.</p>{% endif %}
+  <div class="nhom-nut">{% if hd.sha256_pdf %}<a class="nut" href="{{ url_for('khach.pdf_hop_dong', hd_id=hd.id) }}" target="_blank" rel="noopener">Xem PDF</a>
+    <a class="nut phu" href="{{ url_for('khach.pdf_hop_dong', hd_id=hd.id, tai=1) }}">Tải PDF</a>{% else %}
+    <a class="nut phu" href="{{ url_for('khach.in_hop_dong', hd_id=hd.id) }}">Xem / in hợp đồng</a>{% endif %}</div>
+</div>
+{% else %}
+<div class="the">{{ trong_rong('▤', 'Chưa có hợp đồng.') }}</div>
+{% endfor %}
+{% endblock %}

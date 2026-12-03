@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Phòng đang mở cho thuê{% endblock %}
+{% block content %}
+{% set buoc = 1 %}{% include "_cac_buoc.html" %}
+<div class="tieu-de-trang">
+  <div><h1>Phòng đang mở cho thuê</h1><div class="phu-de">Chọn phòng, xem địa chỉ trên Google Maps và đặt lịch xem. Không cần tài khoản.</div></div>
+  <a class="nut phu" href="{{ url_for('cong_khai.tra_cuu') }}">Đã đặt lịch? Tra cứu</a>
+</div>
+<form class="loc" method="get" action="{{ url_for('cong_khai.can_trong') }}">
+  <div><label for="toa">Tòa</label>
+    <select id="toa" name="toa"><option value="">Tất cả tòa</option>
+      {% for t in toa %}<option value="{{ t.ma }}" {{ 'selected' if loc.get('toa') == t.ma }}>{{ t.ten }} – {{ t.dia_chi }}</option>{% endfor %}</select></div>
+  <div><label for="loai">Loại phòng</label>
+    <select id="loai" name="loai"><option value="">Tất cả loại</option>
+      {% for l in loai %}<option value="{{ l.ma }}" {{ 'selected' if loc.get('loai') == l.ma }}>Tòa {{ l.toa_nha }} · {{ l.ten }} ({{ '%g' % l.dien_tich }} m²)</option>{% endfor %}</select></div>
+  <div><label for="gia_tu">Giá từ (đ/tháng)</label><input id="gia_tu" name="gia_tu" inputmode="numeric" placeholder="4000000" value="{{ loc.get('gia_tu', '') }}"></div>
+  <div><label for="gia_den">Giá đến (đ/tháng)</label><input id="gia_den" name="gia_den" inputmode="numeric" placeholder="8000000" value="{{ loc.get('gia_den', '') }}"></div>
+  <button class="chinh" type="submit">Lọc</button>
+  {% if loc.get('toa') or loc.get('loai') or loc.get('gia_tu') or loc.get('gia_den') %}<a class="nut phu" href="{{ url_for('cong_khai.can_trong') }}">Xóa lọc</a>{% endif %}
+</form>
+{% if ds %}
+<p class="nho">{{ kq.tong }} phòng phù hợp · trang {{ kq.trang }}/{{ kq.so_trang }}</p>
+<div class="luoi-can">
+  {% for c in ds %}
+  <article class="the-can">
+    <div class="than">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="ma">{{ c.ma_can_ho }}</span><span class="nhan tot">Trống</span></div>
+      <div class="nho">{{ c.ten_toa }} · Tầng {{ c.tang }} · {{ '%g' % c.dien_tich }} m²</div>
+      <div><strong>{{ c.ten_loai or c.loai }}</strong></div>
+      <div class="gia">{{ c.gia_niem_yet|vnd }} <small>/ tháng</small></div>
+      <div class="coc">Cọc {{ c.so_thang_coc or 1 }} tháng = <strong>{{ c.tien_coc|vnd }}</strong></div>
+      <div class="nho">{{ c.dia_chi_toa }} · <a href="{{ c.link_maps }}" target="_blank" rel="noopener">Mở Google Maps</a></div>
+      <a class="nut" href="{{ url_for('cong_khai.hen_xem', can_ho_id=c.id) }}">Xem chi tiết & đặt lịch</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% if kq.so_trang > 1 %}
+<nav class="phan-trang" aria-label="Phân trang">
+  {% if kq.trang > 1 %}<a href="{{ trang_url(kq.trang - 1) }}">← Trước</a>{% endif %}
+  {% for p in range([1, kq.trang - 2]|max, [kq.so_trang, kq.trang + 2]|min + 1) %}
+    {% if p == kq.trang %}<span class="dang" aria-current="page">{{ p }}</span>{% else %}<a href="{{ trang_url(p) }}">{{ p }}</a>{% endif %}
+  {% endfor %}
+  {% if kq.trang < kq.so_trang %}<a href="{{ trang_url(kq.trang + 1) }}">Sau →</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="the">{% from "_macro.html" import trong_rong with context %}{{ trong_rong('⌕', 'Không có phòng trống phù hợp với bộ lọc.', url_for('cong_khai.can_trong'), 'Xem tất cả phòng') }}</div>
+{% endif %}
+{% endblock %}

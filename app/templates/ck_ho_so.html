@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macro.html" import truong, nhan with context %}
+{% block title %}Hồ sơ thuê {{ hs.ma_ho_so }}{% endblock %}
+{% block content %}
+{% set hd = hs.hop_dong %}
+{% set buoc = 6 if hd and hd.trang_thai == 'HieuLuc' else (5 if hd else 3) %}
+{% include "_cac_buoc.html" %}
+<div class="tieu-de-trang">
+  <div><h1>Hồ sơ thuê {{ hs.ma_ho_so }}</h1><div class="phu-de">Khách {{ hs.ma_khach }} · lịch xem {{ hs.ma_lich }} · <a href="{{ url_for('cong_khai.trang_thai', ma=hs.ma_tra_cuu) }}">Trang tra cứu</a></div></div>
+  {{ nhan(hs.trang_thai, TRANG_THAI_HO_SO[hs.trang_thai]) }}
+</div>
+<div class="luoi-2">
+  <div class="the" style="align-self:start">
+    <h2>Phòng thuê (tự điền từ hệ thống)</h2>
+    {% set ph = hs.phong %}{% include "_phong_tom_tat.html" %}
+  </div>
+  {% if hd %}
+  <div class="the nhan-manh">
+    <h2>Hợp đồng {{ hd.ma_hop_dong }} {{ nhan(hd.trang_thai, TRANG_THAI_HOP_DONG[hd.trang_thai]) }}</h2>
+    <p class="nho">Bạn đã đồng ý điều khoản phiên bản <strong>{{ hd.dieu_khoan_phien_ban }}</strong> lúc {{ hd.thoi_diem_dong_y|ngay }}.
+      Bản PDF lấy từ hồ sơ đã lưu; tải lại vẫn đúng nội dung đã lập.</p>
+    {% if hd.trang_thai == 'ChoKy' %}<p>In hợp đồng và mang theo giấy tờ khi ký trực tiếp. Hợp đồng chỉ có hiệu lực sau khi hai bên ký và quản lý xác nhận trên hệ thống.</p>
+    {% elif hd.trang_thai == 'HieuLuc' %}<p>Hợp đồng đã ký ngày {{ hd.ngay_ky|ngay }}. Đăng nhập cổng khách đang thuê bằng tài khoản quản lý cấp.</p>{% endif %}
+    <div class="nhom-nut">
+      <a class="nut" href="{{ url_for('cong_khai.pdf_ho_so', ma=hs.ma_truy_cap) }}" target="_blank" rel="noopener">Xem PDF</a>
+      <a class="nut phu" href="{{ url_for('cong_khai.pdf_ho_so', ma=hs.ma_truy_cap, tai=1) }}">Tải PDF</a>
+      <button class="phu" type="button" onclick="var w=window.open('{{ url_for('cong_khai.pdf_ho_so', ma=hs.ma_truy_cap) }}');if(w){w.addEventListener('load',function(){w.print()})}">In</button>
+      {% if hd.trang_thai == 'HieuLuc' %}<a class="nut phu" href="{{ url_for('auth.dang_nhap') }}">Đăng nhập</a>{% endif %}
+    </div>
+    <iframe title="Hợp đồng PDF" src="{{ url_for('cong_khai.pdf_ho_so', ma=hs.ma_truy_cap) }}" style="width:100%;height:480px;border:1px solid var(--vien);border-radius:10px;margin-top:12px"></iframe>
+  </div>
+  {% elif hs.trang_thai in ('ChoDien', 'DaDien') %}
+  <div class="the">
+    <h2>Thông tin người thuê</h2>
+    <form method="post" novalidate><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {{ truong('ho_ten', 'Họ và tên', loi, f.get('ho_ten'), bat_buoc=true, thuoc_tinh='autocomplete="name"') }}
+      <div class="hang">
+        {{ truong('ngay_sinh', 'Ngày sinh', loi, f.get('ngay_sinh'), kieu='date', bat_buoc=true) }}
+        {{ truong('so_giay_to', 'Số CCCD/CMND', loi, f.get('so_giay_to'), bat_buoc=true, thuoc_tinh='inputmode="numeric"') }}
+      </div>
+      <div class="hang">
+        {{ truong('ngay_cap', 'Ngày cấp', loi, f.get('ngay_cap'), kieu='date', bat_buoc=true) }}
+        {{ truong('noi_cap', 'Nơi cấp', loi, f.get('noi_cap'), bat_buoc=true) }}
+      </div>
+      {{ truong('dia_chi', 'Địa chỉ thường trú', loi, f.get('dia_chi'), bat_buoc=true) }}
+      <div class="hang">
+        {{ truong('so_dien_thoai', 'Số điện thoại', loi, f.get('so_dien_thoai'), kieu='tel', bat_buoc=true) }}
+        {{ truong('email', 'Email', loi, f.get('email'), kieu='email', bat_buoc=true) }}
+      </div>
+      <div class="hang">
+        {{ truong('so_nguoi_o', 'Số người ở', loi, f.get('so_nguoi_o'), kieu='number', bat_buoc=true, thuoc_tinh='min="1" max="10"') }}
+        {{ truong('ngay_bat_dau', 'Ngày bắt đầu thuê', loi, f.get('ngay_bat_dau'), kieu='date', bat_buoc=true, thuoc_tinh='min="' ~ ngay_hom_nay ~ '"') }}
+        {{ truong('thoi_han_thang', 'Thời hạn (tháng)', loi, f.get('thoi_han_thang') or 12, kieu='number', bat_buoc=true, thuoc_tinh='min="1" max="60"') }}
+      </div>
+      <button class="chinh" style="width:100%;margin-top:16px">Lưu và xem lại → đọc điều khoản</button>
+      <p class="nho" style="margin-top:8px">Dữ liệu chỉ dùng cho hợp đồng thuê. Bước sau bạn xem lại toàn bộ thông tin và điều khoản trước khi xác nhận.</p>
+    </form>
+  </div>
+  {% else %}
+  <div class="the"><div class="thong-bao loi">Hồ sơ đã hủy. Vui lòng liên hệ người quản lý tòa.</div></div>
+  {% endif %}
+</div>
+{% endblock %}

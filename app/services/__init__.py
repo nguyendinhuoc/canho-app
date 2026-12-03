@@ -12,3 +12,11 @@ class LoiNghiepVu(Exception):
 
 class KhongCoQuyen(Exception):
     """Truy cập hoặc thao tác ngoài vai trò, phạm vi dữ liệu (FR-PQ-01, NFR-BM-01)."""
+
+
+class LoiNhapLieu(LoiNghiepVu):
+    """Lỗi nhập liệu theo từng trường – giao diện hiển thị ngay cạnh trường tương ứng."""
+
+    def __init__(self, loi: dict):
+        super().__init__("Vui lòng kiểm tra lại các trường được đánh dấu", "DL")
+        self.loi = loi

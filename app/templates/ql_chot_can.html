@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macro.html" import truong with context %}
+{% block title %}Chốt căn {{ yc.ma_can_ho }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('quan_ly.chi_tiet_yeu_cau', yc_id=yc.id) }}">← Yêu cầu của {{ yc.ho_ten }}</a></p>
+<h1>Chốt căn {{ yc.ma_can_ho }} cho {{ yc.ho_ten }}</h1>
+<p class="nho">Sau khi chốt, căn chuyển “Đang giữ” và ẩn khỏi danh sách công khai. Khách dùng mã tra cứu để điền Bên B.</p>
+<form method="post" novalidate><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="luoi-2">
+  <div class="the">
+    <h2>Bên A – Bên cho thuê</h2>
+    {{ truong('ben_a_ten', 'Tên cá nhân/tổ chức', loi, f.get('ben_a_ten'), bat_buoc=true) }}
+    <div class="hang">
+      {{ truong('ben_a_so_giay_to', 'Số CCCD / mã số doanh nghiệp', loi, f.get('ben_a_so_giay_to'), bat_buoc=true) }}
+      {{ truong('ben_a_dien_thoai', 'Điện thoại', loi, f.get('ben_a_dien_thoai'), kieu='tel', bat_buoc=true) }}
+    </div>
+    {{ truong('ben_a_dia_chi', 'Địa chỉ', loi, f.get('ben_a_dia_chi'), bat_buoc=true) }}
+    {{ truong('dia_chi_can_ho', 'Địa chỉ căn hộ cho thuê', loi, f.get('dia_chi_can_ho'), bat_buoc=true) }}
+  </div>
+  <div class="the">
+    <h2>Điều khoản thuê</h2>
+    <div class="hang">
+      {{ truong('ngay_bat_dau', 'Ngày bắt đầu', loi, f.get('ngay_bat_dau'), kieu='date', bat_buoc=true) }}
+      {{ truong('ngay_ket_thuc', 'Ngày kết thúc', loi, f.get('ngay_ket_thuc'), kieu='date', bat_buoc=true) }}
+    </div>
+    <div class="hang">
+      {{ truong('gia_thue', 'Giá thuê (đ/tháng)', loi, f.get('gia_thue'), bat_buoc=true, thuoc_tinh='inputmode="numeric"') }}
+      {{ truong('tien_coc', 'Tiền cọc (đ)', loi, f.get('tien_coc'), bat_buoc=true, thuoc_tinh='inputmode="numeric"') }}
+    </div>
+    {{ truong('han_thanh_toan', 'Ngày thanh toán hằng tháng', loi, f.get('han_thanh_toan'), kieu='number', bat_buoc=true, goi_y='Từ ngày 1 đến 28', thuoc_tinh='min="1" max="28"') }}
+    <h3>Phí theo thỏa thuận</h3>
+    <div class="hang">
+      {{ truong('phi_Dien', 'Điện (đ/kWh)', loi, f.get('phi_Dien'), bat_buoc=true, thuoc_tinh='inputmode="numeric"') }}
+      {{ truong('phi_Nuoc', 'Nước (đ/m³)', loi, f.get('phi_Nuoc'), bat_buoc=true, thuoc_tinh='inputmode="numeric"') }}
+    </div>
+    <div class="hang">
+      {{ truong('ten_phi_CoDinh', 'Tên phí cố định', loi, f.get('ten_phi_CoDinh') or 'Phí dịch vụ (Internet, vệ sinh chung)') }}
+      {{ truong('phi_CoDinh', 'Số tiền (đ/tháng)', loi, f.get('phi_CoDinh'), bat_buoc=true, thuoc_tinh='inputmode="numeric"') }}
+    </div>
+  </div>
+</div>
+<div class="nhom-nut"><button class="chinh">Chốt căn và giữ chỗ</button><a class="nut phu" href="{{ url_for('quan_ly.chi_tiet_yeu_cau', yc_id=yc.id) }}">Hủy bỏ</a></div>
+</form>
+{% endblock %}

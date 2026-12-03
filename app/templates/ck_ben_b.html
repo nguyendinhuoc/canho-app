@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macro.html" import truong with context %}
+{% block title %}Thông tin Bên B – {{ hd.ma_hop_dong }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('cong_khai.trang_thai', ma=yc.ma_tra_cuu) }}">← Trạng thái yêu cầu</a></p>
+<h1>Thông tin hợp đồng {{ hd.ma_hop_dong }}</h1>
+<div class="luoi-2">
+  <div>
+    <div class="the">
+      <h2>Bên A – Bên cho thuê <span class="nhan tt">Chỉ đọc</span></h2>
+      <dl class="chi-doc">
+        <dt>Tên</dt><dd>{{ hd.ben_a_ten }}</dd>
+        <dt>Số giấy tờ</dt><dd>{{ hd.ben_a_so_giay_to }}</dd>
+        <dt>Địa chỉ</dt><dd>{{ hd.ben_a_dia_chi }}</dd>
+        <dt>Điện thoại</dt><dd>{{ hd.ben_a_dien_thoai }}</dd>
+      </dl>
+    </div>
+    <div class="the">
+      <h2>Điều khoản đã thỏa thuận <span class="nhan tt">Chỉ đọc</span></h2>
+      {% include "_dieu_khoan.html" %}
+    </div>
+  </div>
+  <div class="the" style="align-self:start">
+    <h2>Bên B – Bên thuê</h2>
+    <form method="post" novalidate><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {{ truong('ben_b_ho_ten', 'Họ và tên (như trên CCCD)', loi, f.get('ben_b_ho_ten'), bat_buoc=true, thuoc_tinh='autocomplete="name"') }}
+      {{ truong('ben_b_so_giay_to', 'Số CMND/CCCD', loi, f.get('ben_b_so_giay_to'), bat_buoc=true, goi_y='9 hoặc 12 chữ số, giữ nguyên số 0 ở đầu', thuoc_tinh='inputmode="numeric" maxlength="12" autocomplete="off"') }}
+      <div class="hang">
+        {{ truong('ben_b_ngay_cap', 'Ngày cấp', loi, f.get('ben_b_ngay_cap'), kieu='date', bat_buoc=true) }}
+        {{ truong('ben_b_noi_cap', 'Nơi cấp', loi, f.get('ben_b_noi_cap'), bat_buoc=true, goi_y='Ví dụ: Cục Cảnh sát QLHC về TTXH') }}
+      </div>
+      {{ truong('ben_b_dia_chi', 'Địa chỉ thường trú', loi, f.get('ben_b_dia_chi'), kieu='textarea', bat_buoc=true) }}
+      <div class="truong"><label>Số điện thoại</label><input value="{{ hd.ben_b_dien_thoai }}" readonly><div class="goi-y">Lấy từ yêu cầu xem căn</div></div>
+      <button class="chinh" style="width:100%;margin-top:16px">Lưu thông tin Bên B</button>
+      <p class="nho" style="margin-top:8px">Lưu thông tin không có nghĩa là đã ký. Hợp đồng chỉ có hiệu lực sau khi hai bên ký và người quản lý xác nhận.</p>
+    </form>
+  </div>
+</div>
+{% endblock %}

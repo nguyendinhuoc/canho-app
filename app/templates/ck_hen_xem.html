@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macro.html" import truong with context %}
+{% block title %}Phòng {{ ch.ma_can_ho }} – đặt lịch xem{% endblock %}
+{% block content %}
+{% set buoc = 2 %}{% include "_cac_buoc.html" %}
+<p><a href="{{ url_for('cong_khai.can_trong') }}">← Danh sách phòng</a></p>
+<div class="luoi-2">
+  <div class="the" style="align-self:start">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h1 style="margin:0">Phòng {{ ch.ma_can_ho }}</h1><span class="nhan tot">Trống</span></div>
+    <dl class="chi-doc">
+      <dt>Tòa / tầng</dt><dd>{{ ch.ten_toa }} · tầng {{ ch.tang }}</dd>
+      <dt>Loại phòng</dt><dd>{{ ch.ten_loai or ch.loai }}</dd>
+      <dt>Diện tích</dt><dd>{{ '%g' % ch.dien_tich }} m²</dd>
+      <dt>Giá thuê</dt><dd><strong>{{ ch.gia_niem_yet|vnd }}</strong> / tháng</dd>
+      <dt>Tiền cọc</dt><dd>{{ ch.so_thang_coc }} tháng × {{ ch.gia_niem_yet|vnd }} = <strong>{{ ch.tien_coc|vnd }}</strong></dd>
+      <dt>Địa chỉ điểm hẹn</dt><dd>{{ ch.dia_chi_toa }}</dd>
+    </dl>
+    <a class="nut phu" href="{{ ch.link_maps }}" target="_blank" rel="noopener">📍 Mở Google Maps</a>
+    {% if ch.tien_nghi %}<div class="tien-nghi" style="margin-top:12px">{% for t in ch.tien_nghi.split(';') if t.strip() %}<span>{{ t.strip() }}</span>{% endfor %}</div>{% endif %}
+  </div>
+  <div class="the">
+    <h2>Đặt lịch xem phòng</h2>
+    <form method="post" novalidate><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {{ truong('ho_ten', 'Họ và tên', loi, f.get('ho_ten'), bat_buoc=true, thuoc_tinh='autocomplete="name"') }}
+      {{ truong('so_dien_thoai', 'Số điện thoại', loi, f.get('so_dien_thoai'), kieu='tel', bat_buoc=true, thuoc_tinh='autocomplete="tel" inputmode="tel"') }}
+      {{ truong('email', 'Email', loi, f.get('email'), kieu='email', bat_buoc=true, goi_y='Nhận xác nhận lịch kèm địa chỉ và link Google Maps', thuoc_tinh='autocomplete="email"') }}
+      {{ truong('thoi_gian', 'Thời gian muốn xem phòng', loi, f.get('thoi_gian'), kieu='datetime-local', bat_buoc=true) }}
+      {{ truong('ghi_chu', 'Ghi chú', loi, f.get('ghi_chu'), kieu='textarea', goi_y='Ví dụ: số người ở, thời gian muốn vào ở') }}
+      <button class="chinh" style="width:100%;margin-top:16px">Gửi yêu cầu đặt lịch</button>
+      <p class="nho" style="margin-top:8px">Đặt lịch không giữ chỗ phòng. Bạn nhận một mã tra cứu để theo dõi lịch và các bước tiếp theo.</p>
+    </form>
+  </div>
+</div>
+{% endblock %}

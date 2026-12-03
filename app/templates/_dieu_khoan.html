@@ -1,0 +1,10 @@
+{# Nội dung thuê (chỉ đọc) dùng trong trang Bên B và chi tiết hợp đồng #}
+<dl class="chi-doc">
+  <dt>Căn hộ</dt><dd>{{ hd.ma_can_ho }} – {{ hd.dia_chi_can_ho }}</dd>
+  <dt>Diện tích</dt><dd>{{ '%g' % hd.dien_tich }} m²</dd>
+  <dt>Thời hạn thuê</dt><dd>{{ hd.ngay_bat_dau|ngay }} – {{ hd.ngay_ket_thuc|ngay }}</dd>
+  <dt>Giá thuê</dt><dd>{{ hd.gia_thue|vnd }} / tháng</dd>
+  <dt>Tiền cọc</dt><dd>{{ hd.tien_coc|vnd }} (thu một lần khi ký, hoàn trả khi kết thúc hợp đồng)</dd>
+  <dt>Ngày thanh toán</dt><dd>Ngày {{ hd.han_thanh_toan }} hằng tháng</dd>
+  {% for p in hd.phi %}<dt>{{ p.ten }}</dt><dd>{{ p.don_gia|vnd }} / {{ p.don_vi }}</dd>{% endfor %}
+</dl>

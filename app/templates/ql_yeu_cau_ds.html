@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macro.html" import nhan, trong_rong with context %}
+{% block title %}Yêu cầu thuê căn{% endblock %}
+{% block content %}
+<div class="tieu-de-trang"><div><h1>Yêu cầu thuê căn</h1><div class="phu-de">Khách gửi từ trang căn hộ trống. Xác nhận lịch, chốt căn hoặc hủy.</div></div></div>
+<form class="loc" method="get">
+  <div><label for="trang_thai">Trạng thái</label>
+    <select id="trang_thai" name="trang_thai" onchange="this.form.submit()">
+      <option value="mo" {{ 'selected' if loc == 'mo' }}>Đang mở</option>
+      <option value="" {{ 'selected' if loc == '' }}>Tất cả</option>
+      {% for k, v in TRANG_THAI_YC.items() %}<option value="{{ k }}" {{ 'selected' if loc == k }}>{{ v }}</option>{% endfor %}
+    </select></div>
+  <noscript><button class="chinh">Lọc</button></noscript>
+</form>
+{% if ds %}
+<div class="cuon"><table class="the-bang">
+  <thead><tr><th>Khách</th><th>Căn</th><th>Lịch</th><th>Trạng thái</th><th>Hợp đồng</th><th></th></tr></thead>
+  <tbody>
+  {% for y in ds %}
+    <tr>
+      <td data-nhan="Khách">{{ y.ho_ten }}<div class="nho">{{ y.so_dien_thoai }}</div></td>
+      <td data-nhan="Căn">{{ y.ma_can_ho }}</td>
+      <td data-nhan="Lịch">{{ (y.lich_hen or y.thoi_gian_muon)|ngay }}{% if not y.lich_hen %}<div class="nho">khách đề xuất</div>{% endif %}</td>
+      <td data-nhan="Trạng thái">{{ nhan(y.trang_thai, TRANG_THAI_YC[y.trang_thai]) }}</td>
+      <td data-nhan="Hợp đồng">{{ y.ma_hop_dong or '—' }}</td>
+      <td><a class="nut phu nho-gon" href="{{ url_for('quan_ly.chi_tiet_yeu_cau', yc_id=y.id) }}">Xử lý</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="the">{{ trong_rong('✓', 'Không có yêu cầu nào ở trạng thái này.') }}</div>
+{% endif %}
+{% endblock %}

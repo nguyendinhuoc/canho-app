@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macro.html" import trong_rong with context %}
+{% block title %}Điện nước & dịch vụ{% endblock %}
+{% block content %}
+<div class="tieu-de-trang"><div><h1>Điện nước & dịch vụ – kỳ {{ ky }}</h1>
+  <div class="phu-de">Ghi chỉ số công tơ chốt ngày cuối kỳ, sau đó lập hóa đơn từ ngày 01 tháng sau. Tiền thuê, điện, nước, phí dịch vụ là các dòng riêng; tiền thuê và phí dịch vụ tính theo số ngày thuê trong kỳ.</div></div>
+  <a class="nut phu" href="{{ url_for('quan_ly.don_gia_ky', ky=ky) }}">Đơn giá theo kỳ</a></div>
+<form class="loc" method="get">
+  <div><label for="ky">Kỳ (MM/YYYY)</label><input id="ky" name="ky" value="{{ ky }}" pattern="(0[1-9]|1[0-2])/\d{4}" required></div>
+  <button class="chinh">Xem kỳ</button>
+</form>
+{% if ds %}
+<div class="cuon"><table class="the-bang">
+  <thead><tr><th>Căn / khách</th><th>Điện cũ</th><th>Điện mới</th><th>Nước cũ</th><th>Nước mới</th><th>Tiêu thụ</th><th>Thao tác</th></tr></thead>
+  <tbody>
+  {% for r in ds %}
+    {% set khoa = 'readonly' if r.hoa_don_id else '' %}
+    {% set ky_dau = not r.co_lich_su %}
+    <tr>
+      <td data-nhan="Căn"><strong>{{ r.ma_can_ho }}</strong><div class="nho">{{ r.ho_ten }}</div>
+        <form id="f{{ r.can_ho_id }}" method="post" action="{{ url_for('quan_ly.ghi_chi_so') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="can_ho_id" value="{{ r.can_ho_id }}"><input type="hidden" name="ky" value="{{ ky }}"></form></td>
+      <td data-nhan="Điện cũ"><input form="f{{ r.can_ho_id }}" name="dien_cu" aria-label="Điện cũ {{ r.ma_can_ho }}" inputmode="decimal" value="{{ (r.dien_cu if r.cs_id else r.dien_truoc)|so }}" {{ khoa }} {{ 'readonly' if r.dien_truoc is not none and not r.cs_id }} required></td>
+      <td data-nhan="Điện mới"><input form="f{{ r.can_ho_id }}" name="dien_moi" aria-label="Điện mới {{ r.ma_can_ho }}" inputmode="decimal" value="{{ r.dien_moi|so if r.cs_id }}" {{ khoa }} required></td>
+      <td data-nhan="Nước cũ"><input form="f{{ r.can_ho_id }}" name="nuoc_cu" aria-label="Nước cũ {{ r.ma_can_ho }}" inputmode="decimal" value="{{ (r.nuoc_cu if r.cs_id else r.nuoc_truoc)|so }}" {{ khoa }} {{ 'readonly' if r.nuoc_truoc is not none and not r.cs_id }} required></td>
+      <td data-nhan="Nước mới"><input form="f{{ r.can_ho_id }}" name="nuoc_moi" aria-label="Nước mới {{ r.ma_can_ho }}" inputmode="decimal" value="{{ r.nuoc_moi|so if r.cs_id }}" {{ khoa }} required></td>
+      <td data-nhan="Tiêu thụ">{% if r.cs_id %}{{ (r.dien_moi - r.dien_cu)|so }} kWh · {{ (r.nuoc_moi - r.nuoc_cu)|so }} m³{% else %}<span class="nhan cho">Chưa ghi</span>{% endif %}</td>
+      <td data-nhan="Thao tác">
+        {% if r.hoa_don_id %}
+          <a class="nut phu nho-gon" href="{{ url_for('finance.chi_tiet', hd_id=r.hoa_don_id) }}">{{ r.ma_hoa_don }}</a>
+        {% else %}
+          {% if ky_dau %}<input form="f{{ r.can_ho_id }}" name="ghi_chu" aria-label="Căn cứ chỉ số kỳ đầu {{ r.ma_can_ho }}" placeholder="Kỳ đầu: căn cứ (biên bản bàn giao…)" value="{{ r.ghi_chu or '' }}" required style="margin-bottom:6px">{% endif %}
+          <label class="nho" style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input form="f{{ r.can_ho_id }}" type="checkbox" name="cung_cong_to" value="1" required style="width:auto"> Đọc trên cùng công tơ</label>
+          <button form="f{{ r.can_ho_id }}" class="phu nho-gon">{{ 'Sửa chỉ số' if r.cs_id else 'Lưu chỉ số' }}</button>
+          {% if r.cs_id %}
+          <form method="post" action="{{ url_for('quan_ly.lap_hoa_don') }}" style="display:inline;margin:0"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="hop_dong_id" value="{{ r.hop_dong_id }}"><input type="hidden" name="ky" value="{{ ky }}">
+            <button class="chinh nho-gon">Lập hóa đơn</button></form>
+          {% endif %}
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<p class="nho">Số cũ lấy từ số mới của kỳ trước và không sửa được (QD-02). Nếu thay công tơ, đối chiếu thủ công trước khi ghi. Chỉ số đã dùng để lập hóa đơn bị khóa.</p>
+{% else %}<div class="the">{{ trong_rong('⚡', 'Không có căn đang thuê trong phạm vi.') }}</div>{% endif %}
+{% endblock %}

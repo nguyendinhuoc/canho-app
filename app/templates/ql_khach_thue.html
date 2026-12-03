@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macro.html" import trong_rong with context %}
+{% block title %}Khách thuê{% endblock %}
+{% block content %}
+<div class="tieu-de-trang"><div><h1>Khách thuê</h1><div class="phu-de">Khách có hợp đồng tại các tòa trong phạm vi. Hồ sơ được tạo khi xác nhận hợp đồng đã ký; bấm tên khách để xem và cập nhật.</div></div></div>
+{% if ds %}
+<div class="cuon"><table class="the-bang">
+  <thead><tr><th>Mã</th><th>Họ tên</th><th>Số CMND/CCCD</th><th>Điện thoại</th><th>Tài khoản</th><th>Tình trạng</th></tr></thead>
+  <tbody>
+  {% for k in ds %}
+    <tr>
+      <td data-nhan="Mã">{{ k.ma_khach }}</td>
+      <td data-nhan="Họ tên"><a href="{{ url_for('quan_ly.sua_khach', kh_id=k.id) }}"><strong>{{ k.ho_ten }}</strong></a></td>
+      <td data-nhan="CMND/CCCD">{{ k.so_giay_to }}</td>
+      <td data-nhan="Điện thoại">{{ k.so_dien_thoai }}</td>
+      <td data-nhan="Tài khoản">{{ k.ten_dang_nhap or '—' }}{% if k.phai_doi_mat_khau %} <span class="nhan cho">Chưa đổi mật khẩu tạm</span>{% endif %}</td>
+      <td data-nhan="Tình trạng">{% if k.dang_thue %}<span class="nhan tin">Đang thuê {{ k.can_dang_thue }}</span>{% else %}<span class="nhan tt">Đã kết thúc</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<div class="the">{{ trong_rong('☺', 'Chưa có khách thuê.') }}</div>{% endif %}
+{% endblock %}

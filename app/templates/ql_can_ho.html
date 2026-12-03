@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macro.html" import nhan, trong_rong with context %}
+{% block title %}Căn hộ{% endblock %}
+{% block content %}
+<div class="tieu-de-trang"><div><h1>Căn hộ</h1><div class="phu-de">Trạng thái hiện tại các căn trong phạm vi quản lý</div></div>
+  <a class="nut chinh" href="{{ url_for('quan_ly.them_can_ho') }}">+ Thêm căn hộ</a></div>
+<form class="loc" method="get">
+  <div><label for="toa">Tòa nhà</label><select id="toa" name="toa"><option value="">Tất cả</option>{% for t in ds_toa %}<option value="{{ t }}" {{ 'selected' if loc.get('toa') == t }}>Tòa {{ t }}</option>{% endfor %}</select></div>
+  <div><label for="trang_thai">Trạng thái</label><select id="trang_thai" name="trang_thai"><option value="">Tất cả</option>{% for k, v in TRANG_THAI_CAN.items() %}<option value="{{ k }}" {{ 'selected' if loc.get('trang_thai') == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <button class="chinh">Lọc</button>
+</form>
+{% if ds %}
+<div class="cuon"><table class="the-bang">
+  <thead><tr><th>Căn</th><th>Tòa / tầng</th><th class="so-tien">Diện tích</th><th class="so-tien">Giá niêm yết</th><th>Trạng thái</th><th>Hợp đồng / khách</th><th></th></tr></thead>
+  <tbody>
+  {% for c in ds %}
+    <tr>
+      <td data-nhan="Căn"><strong>{{ c.ma_can_ho }}</strong><div class="nho"><a href="{{ url_for('quan_ly.sua_can_ho', can_ho_id=c.id) }}">Sửa thông tin</a></div></td>
+      <td data-nhan="Tòa / tầng">{{ c.toa_nha }} / {{ c.tang }}</td>
+      <td data-nhan="Diện tích" class="so-tien">{{ '%g' % c.dien_tich }} m²</td>
+      <td data-nhan="Giá niêm yết" class="so-tien">{{ c.gia_niem_yet|vnd }}</td>
+      <td data-nhan="Trạng thái">{{ nhan(c.trang_thai, TRANG_THAI_CAN[c.trang_thai]) }}</td>
+      <td data-nhan="Hợp đồng">{% if c.hop_dong_id %}<a href="{{ url_for('quan_ly.chi_tiet_hop_dong', hd_id=c.hop_dong_id) }}">{{ c.ma_hop_dong }}</a> · {{ c.ten_khach or '' }}{% else %}—{% endif %}</td>
+      <td>
+        {% if c.trang_thai in ('Trong', 'DangSuaChua') %}
+        <form method="post" action="{{ url_for('quan_ly.doi_trang_thai_can', can_ho_id=c.id) }}" style="margin:0"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="trang_thai" value="{{ 'DangSuaChua' if c.trang_thai == 'Trong' else 'Trong' }}">
+          <button class="phu nho-gon">{{ 'Chuyển bảo trì' if c.trang_thai == 'Trong' else 'Mở cho thuê' }}</button>
+        </form>
+        {% elif c.trang_thai == 'DangThue' %}<a class="nho" href="{{ url_for('repair.lich_su_can_ho', can_ho_id=c.id) }}">Lịch sử sửa chữa</a>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<div class="the">{{ trong_rong('▣', 'Không có căn nào phù hợp.') }}</div>{% endif %}
+{% endblock %}

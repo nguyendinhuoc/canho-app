@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macro.html" import trong_rong with context %}
+{% block title %}Đơn giá theo kỳ{% endblock %}
+{% block content %}
+<div class="tieu-de-trang"><div><h1>Đơn giá theo kỳ</h1>
+  <div class="phu-de">Mặc định hóa đơn dùng đơn giá đã thỏa thuận trong hợp đồng. Chỉ nhập ở đây khi đơn giá của một kỳ khác hợp đồng (ví dụ giá điện thay đổi). Mỗi hợp đồng/kỳ có một cấu hình, không ghi đè.</div></div>
+  <a class="nut phu" href="{{ url_for('quan_ly.dien_nuoc', ky=ky) }}">← Điện nước kỳ {{ ky }}</a></div>
+<div class="the">
+  <h2>Nhập đơn giá riêng</h2>
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="hang">
+      <div class="truong"><label for="hop_dong_id">Hợp đồng</label>
+        <select id="hop_dong_id" name="hop_dong_id" required>{% for h in hop_dong %}<option value="{{ h.id }}" {{ 'selected' if f.get('hop_dong_id')|int == h.id }}>{{ h.ma_can_ho }} – {{ h.ma_hop_dong }}{{ ' (đã kết thúc)' if h.trang_thai == 'DaKetThuc' }}</option>{% endfor %}</select></div>
+      <div class="truong"><label for="ky">Kỳ (MM/YYYY)</label><input id="ky" name="ky" value="{{ ky }}" pattern="(0[1-9]|1[0-2])/\d{4}" required></div>
+    </div>
+    <div class="hang">
+      <div class="truong"><label for="don_gia_dien">Đơn giá điện (đ/kWh)</label><input id="don_gia_dien" name="don_gia_dien" inputmode="numeric" value="{{ f.get('don_gia_dien', '') }}" required></div>
+      <div class="truong"><label for="don_gia_nuoc">Đơn giá nước (đ/m³)</label><input id="don_gia_nuoc" name="don_gia_nuoc" inputmode="numeric" value="{{ f.get('don_gia_nuoc', '') }}" required></div>
+      <div class="truong"><label for="phi_dich_vu">Phí dịch vụ tháng (đ)</label><input id="phi_dich_vu" name="phi_dich_vu" inputmode="numeric" value="{{ f.get('phi_dich_vu', '') }}" required></div>
+    </div>
+    <p class="nho">Nhập số nguyên, không dùng dấu chấm phân cách hàng nghìn (QD-07).</p>
+    <button class="chinh">Lưu đơn giá</button>
+  </form>
+</div>
+<div class="the">
+  <h2>Đơn giá đã dùng</h2>
+  {% if cau_hinh %}
+  <div class="cuon"><table class="the-bang">
+    <thead><tr><th>Kỳ</th><th>Căn / hợp đồng</th><th class="so-tien">Điện</th><th class="so-tien">Nước</th><th class="so-tien">Dịch vụ</th><th>Nguồn</th><th>Người xác nhận</th></tr></thead>
+    <tbody>{% for p in cau_hinh %}
+      <tr><td data-nhan="Kỳ">{{ p.ky }}</td><td data-nhan="Căn">{{ p.ma_can_ho }} · {{ p.ma_hop_dong }}</td>
+        <td data-nhan="Điện" class="so-tien">{{ p.don_gia_dien|vnd }}</td><td data-nhan="Nước" class="so-tien">{{ p.don_gia_nuoc|vnd }}</td>
+        <td data-nhan="Dịch vụ" class="so-tien">{{ p.phi_dich_vu|vnd }}</td>
+        <td data-nhan="Nguồn">{{ 'Theo hợp đồng' if p.nguon == 'TheoHopDong' else 'Nhập riêng' }}</td><td data-nhan="Người xác nhận">{{ p.ten_dang_nhap }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}{{ trong_rong('₫', 'Chưa có kỳ nào lập hóa đơn hoặc nhập đơn giá riêng.') }}{% endif %}
+</div>
+{% endblock %}

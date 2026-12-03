@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Tra cứu yêu cầu{% endblock %}
+{% block content %}
+<div class="the dang-nhap">
+  <h1>Tra cứu yêu cầu thuê căn</h1>
+  <form method="get" action="{{ url_for('cong_khai.tra_cuu') }}" class="dong">
+    <label for="ma">Mã tra cứu</label>
+    <input id="ma" name="ma" value="{{ ma }}" placeholder="ABCD-EFGH-JKLM" autocomplete="off" autocapitalize="characters" required>
+    <div class="nho" style="margin-top:4px">Mã gồm 12 ký tự, nhận được sau khi gửi yêu cầu xem căn.</div>
+    <button class="chinh" style="width:100%;margin-top:16px">Tra cứu</button>
+  </form>
+</div>
+{% endblock %}

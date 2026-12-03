@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_macro.html" import truong with context %}
+{% block title %}Đổi mật khẩu{% endblock %}
+{% block content %}
+<div class="the dang-nhap">
+  <h1>Đổi mật khẩu</h1>
+  {% if g.tk.phai_doi_mat_khau %}<div class="thong-bao tin">Bạn đang dùng mật khẩu tạm do người quản lý cấp. Vui lòng đặt mật khẩu mới để tiếp tục.</div>{% endif %}
+  <form method="post" novalidate><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ truong('mat_khau_cu', 'Mật khẩu hiện tại', loi, kieu='password', bat_buoc=true, thuoc_tinh='autocomplete="current-password"') }}
+    {{ truong('mat_khau_moi', 'Mật khẩu mới', loi, kieu='password', bat_buoc=true, goi_y='Tối thiểu 8 ký tự, gồm cả chữ và số', thuoc_tinh='autocomplete="new-password"') }}
+    {{ truong('nhap_lai', 'Nhập lại mật khẩu mới', loi, kieu='password', bat_buoc=true, thuoc_tinh='autocomplete="new-password"') }}
+    <button class="chinh" style="width:100%;margin-top:16px">Lưu mật khẩu mới</button>
+  </form>
+</div>
+{% endblock %}

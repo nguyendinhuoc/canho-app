@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macro.html" import nhan with context %}
+{% block title %}Tổng quan{% endblock %}
+{% block content %}
+<div class="tieu-de-trang">
+  <div><h1>Xin chào, {{ g.tk.ten_dang_nhap }}</h1><div class="phu-de">Việc cần làm hôm nay, {{ ngay_hom_nay|ngay }} · tòa {{ g.tk.pham_vi.replace(',', ', ') }}</div></div>
+  <a class="nut phu" href="{{ url_for('quan_ly.dashboard') }}">Xem dashboard</a>
+</div>
+{% macro khoi(tieu_de, ds, link, chu_link, rong) %}
+<section class="the">
+  <div class="dau"><h2>{{ tieu_de }}</h2><span class="nhan {{ 'cho' if ds else 'tot' }}">{{ ds|length }}</span></div>
+  {% if ds %}<ul>{{ caller() }}</ul>{% else %}<p class="nho">{{ rong }}</p>{% endif %}
+  <a href="{{ link }}" class="nho">{{ chu_link }} →</a>
+</section>
+{% endmacro %}
+<div class="viec">
+  {% call khoi('Lịch xem sắp tới', viec.hen_xem, url_for('quan_ly.yeu_cau_thue'), 'Tất cả yêu cầu thuê căn', 'Không có lịch xem chờ xử lý.') %}
+    {% for y in viec.hen_xem[:5] %}<li><a href="{{ url_for('quan_ly.chi_tiet_yeu_cau', yc_id=y.id) }}">{{ y.ma_can_ho }} · {{ y.ho_ten }}</a>
+      <span>{{ (y.lich_hen or y.thoi_gian_muon)|ngay }} {{ nhan(y.trang_thai, 'Chờ xác nhận' if y.trang_thai == 'ChoXacNhan' else 'Đã hẹn') }}</span></li>{% endfor %}
+  {% endcall %}
+  {% call khoi('Hợp đồng chờ ký', viec.cho_ky, url_for('quan_ly.hop_dong', trang_thai='ChoKy'), 'Danh sách hợp đồng chờ ký', 'Không có hợp đồng đang chờ.') %}
+    {% for h in viec.cho_ky[:5] %}<li><a href="{{ url_for('quan_ly.chi_tiet_hop_dong', hd_id=h.id) }}">{{ h.ma_hop_dong }} · {{ h.ma_can_ho }}</a>{{ nhan(h.trang_thai, TRANG_THAI_HOP_DONG[h.trang_thai]) }}</li>{% endfor %}
+  {% endcall %}
+  {% call khoi('Hợp đồng sắp hết hạn (60 ngày)', viec.sap_het_han, url_for('quan_ly.hop_dong', trang_thai='HieuLuc'), 'Hợp đồng đang hiệu lực', 'Không có hợp đồng sắp hết hạn.') %}
+    {% for h in viec.sap_het_han[:5] %}<li><a href="{{ url_for('quan_ly.chi_tiet_hop_dong', hd_id=h.id) }}">{{ h.ma_hop_dong }} · {{ h.ma_can_ho }}</a><span>hết hạn {{ h.ngay_ket_thuc|ngay }}</span></li>{% endfor %}
+  {% endcall %}
+  {% call khoi('Hóa đơn quá hạn', viec.qua_han, url_for('finance.danh_sach', loc='qua_han'), 'Danh sách hóa đơn quá hạn', 'Không có hóa đơn quá hạn.') %}
+    {% for h in viec.qua_han[:5] %}<li><a href="{{ url_for('finance.chi_tiet', hd_id=h.id) }}">{{ h.ma_hoa_don }}</a><span>còn {{ h.cong_no|vnd }} · hạn {{ h.han_thanh_toan|ngay }}</span></li>{% endfor %}
+  {% endcall %}
+  {% call khoi('Chuyển khoản chờ xác nhận', viec.chuyen_khoan, url_for('finance.danh_sach'), 'Đối chiếu chuyển khoản', 'Không có báo chuyển khoản mới.') %}
+    {% for b in viec.chuyen_khoan[:5] %}<li><a href="{{ url_for('finance.chi_tiet', hd_id=b.hoa_don_id) }}">{{ b.ma_hoa_don }}</a><span>{{ b.so_tien|vnd }} · {{ b.ngay_chuyen|ngay }}</span></li>{% endfor %}
+  {% endcall %}
+  {% call khoi('Yêu cầu sửa chữa đang mở', viec.sua_chua, url_for('repair.danh_sach'), 'Tất cả yêu cầu sửa chữa', 'Không có yêu cầu đang mở.') %}
+    {% for y in viec.sua_chua[:5] %}<li><a href="{{ url_for('repair.chi_tiet', yc_id=y.id) }}">{{ y.ma_can_ho }} · {{ y.tieu_de }}</a>{{ nhan(y.trang_thai, TRANG_THAI[y.trang_thai]) }}</li>{% endfor %}
+  {% endcall %}
+</div>
+{% endblock %}

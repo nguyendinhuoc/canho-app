@@ -3,28 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Quản lý căn hộ dịch vụ{% endblock %}</title>
+  <title>{% block title %}CNPM-PSE.G202{% endblock %} · CNPM-PSE.G202</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-{% if g.tk %}
-<header>
-  <span class="ten">Căn hộ dịch vụ</span>
-  <nav>
-    <a href="{{ url_for('auth.trang_chu') }}">Trang chủ</a>
-    <a href="{{ url_for('finance.danh_sach') }}">Hóa đơn</a>
-    <a href="{{ url_for('repair.danh_sach') }}">Sửa chữa</a>
-    {% if g.tk.vai_tro == 'QuanLy' %}<a href="{{ url_for('finance.bao_cao') }}">Báo cáo</a>{% endif %}
-  </nav>
-  <span class="nho" style="color:#dfe7f5">{{ g.tk.ten_dang_nhap }} · {{ 'Người quản lý' if g.tk.vai_tro == 'QuanLy' else 'Khách thuê' }}</span>
-  <form method="post" action="{{ url_for('auth.dang_xuat') }}"><button>Đăng xuất</button></form>
-</header>
-{% endif %}
-<main>
+{% set ep = request.endpoint or '' %}
+{% macro thong_bao() %}
   {% for loai, tn in get_flashed_messages(with_categories=true) %}
-    <div class="thong-bao {{ loai }}">{{ tn }}</div>
+    <div class="thong-bao {{ loai }}" role="{{ 'alert' if loai == 'loi' else 'status' }}">{{ tn }}</div>
   {% endfor %}
-  {% block content %}{% endblock %}
-</main>
+{% endmacro %}
+{% set vai_tro = g.tk.vai_tro if g.tk else '' %}
+<body class="{{ 'khung-khach' if vai_tro == 'KhachThue' }}">
+{% if vai_tro == 'QuanLy' %}
+<div class="khung-ql">
+  <aside class="thanh-ben">
+    <a class="thuong-hieu" href="{{ url_for('auth.trang_chu') }}"><span class="logo">G2</span>CNPM-PSE.G202</a>
+    <nav aria-label="Chức năng quản lý">
+      {% set menu = [
+        ('auth.trang_chu', 'Tổng quan', ['auth.trang_chu']),
+        ('quan_ly.yeu_cau_thue', 'Lịch xem & hồ sơ', ['quan_ly.yeu_cau_thue', 'quan_ly.chi_tiet_yeu_cau', 'quan_ly.chot_can']),
+        ('quan_ly.can_ho', 'Căn hộ', ['quan_ly.can_ho']),
+        ('quan_ly.khach_thue', 'Khách thuê', ['quan_ly.khach_thue']),
+        ('quan_ly.hop_dong', 'Hợp đồng', ['quan_ly.hop_dong', 'quan_ly.chi_tiet_hop_dong']),
+        ('quan_ly.dien_nuoc', 'Điện nước & dịch vụ', ['quan_ly.dien_nuoc', 'quan_ly.don_gia_ky']),
+        ('quan_ly.hoa_don_thang_form', 'Lập hóa đơn tháng', ['quan_ly.hoa_don_thang_form']),
+        ('finance.danh_sach', 'Hóa đơn & thanh toán', ['finance.danh_sach', 'finance.chi_tiet', 'finance.bao_cao']),
+        ('repair.danh_sach', 'Sửa chữa', ['repair.danh_sach', 'repair.chi_tiet', 'repair.tao_moi', 'repair.lich_su_can_ho']),
+        ('quan_ly.thong_bao_ds', 'Thông báo đã tạo', ['quan_ly.thong_bao_ds']),
+        ('quan_ly.dashboard', 'Dashboard báo cáo', ['quan_ly.dashboard']),
+      ] %}
+      {% for dich, chu, nhom in menu %}
+        <a href="{{ url_for(dich) }}" class="{{ 'dang-chon' if ep in nhom }}" {{ 'aria-current="page"'|safe if ep in nhom }}>{{ chu }}</a>
+      {% endfor %}
+    </nav>
+    <div class="tai-khoan">
+      <div><strong>{{ g.tk.ten_dang_nhap }}</strong> · {{ g.tk.ho_ten or 'Người quản lý' }}<br>Phạm vi: tòa {{ g.tk.pham_vi.replace(',', ', ') }}</div>
+      <form method="post" action="{{ url_for('auth.dang_xuat') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="phu nho-gon" style="margin-top:8px">Đăng xuất</button></form>
+    </div>
+  </aside>
+{% elif vai_tro == 'KhachThue' %}
+<header class="thanh-tren"><div class="trong">
+  <a class="thuong-hieu" href="{{ url_for('auth.trang_chu') }}"><span class="logo">G2</span>Cổng khách thuê</a>
+  <form method="post" action="{{ url_for('auth.dang_xuat') }}" style="margin:0"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nho-gon" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.6)">Đăng xuất</button></form>
+</div></header>
+{% else %}
+<header class="thanh-tren"><div class="trong">
+  <a class="thuong-hieu" href="{{ url_for('cong_khai.can_trong') }}"><span class="logo">G2</span>CNPM-PSE.G202 · Căn hộ dịch vụ</a>
+  <nav aria-label="Điều hướng chính">
+    <a href="{{ url_for('cong_khai.can_trong') }}" class="{{ 'dang-chon' if ep in ('cong_khai.can_trong', 'auth.trang_chu', 'cong_khai.hen_xem') }}">Phòng cho thuê</a>
+    <a href="{{ url_for('cong_khai.tra_cuu') }}" class="{{ 'dang-chon' if ep.startswith('cong_khai.tra_cuu') or ep == 'cong_khai.ben_b' }}">Tra cứu yêu cầu</a>
+    <a href="{{ url_for('auth.dang_nhap') }}" class="{{ 'dang-chon' if ep == 'auth.dang_nhap' }}">Đăng nhập</a>
+  </nav>
+</div></header>
+{% endif %}
+<main class="noi-dung">{{ thong_bao() }}{% block content %}{% endblock %}</main>
+{% if vai_tro == 'QuanLy' %}
+</div>
+<script>/* màn hình hẹp: cuộn thanh menu ngang tới mục đang chọn */
+  (function () { var a = document.querySelector('.thanh-ben nav a.dang-chon'); if (a) a.parentNode.scrollLeft = a.offsetLeft - 16; })();</script>
+{% elif vai_tro == 'KhachThue' %}
+<nav class="tab-duoi" aria-label="Điều hướng khách thuê">
+  {% set tab = [
+    ('auth.trang_chu', '⌂', 'Trang chủ', ['auth.trang_chu']),
+    ('khach.can_ho', '▣', 'Căn hộ', ['khach.can_ho']),
+    ('khach.hop_dong', '▤', 'Hợp đồng', ['khach.hop_dong']),
+    ('finance.danh_sach', '₫', 'Hóa đơn', ['finance.danh_sach', 'finance.chi_tiet']),
+    ('repair.danh_sach', '⚒', 'Sửa chữa', ['repair.danh_sach', 'repair.chi_tiet', 'repair.tao_moi']),
+  ] %}
+  {% for dich, bt, chu, nhom in tab %}
+    <a href="{{ url_for(dich) }}" class="{{ 'dang-chon' if ep in nhom }}"><span class="bieu-tuong" aria-hidden="true">{{ bt }}</span>{{ chu }}</a>
+  {% endfor %}
+</nav>
+{% else %}
+<footer class="chan-trang">CNPM-PSE.G202 – bản demo bài tập lớn Công nghệ phần mềm. Địa chỉ gán cho tòa, giá thuê, khách và giấy tờ là dữ liệu giả lập.</footer>
+{% endif %}
 </body>
 </html>

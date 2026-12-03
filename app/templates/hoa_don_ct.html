@@ -1,50 +1,148 @@
 {% extends "base.html" %}
+{% from "_macro.html" import nhan with context %}
 {% block title %}Hóa đơn {{ ct.hoa_don.ma_hoa_don }}{% endblock %}
 {% block content %}
 {% set h = ct.hoa_don %}
-{% set ten_km = {'TienThue': 'Tiền thuê', 'Dien': 'Điện (kWh)', 'Nuoc': 'Nước (m³)', 'DichVuKhac': 'Phí dịch vụ'} %}
+{% set ql = g.tk.vai_tro == 'QuanLy' %}
+{% set don_vi = {'TienThue': 'tháng', 'Dien': 'kWh', 'Nuoc': 'm³', 'DichVuKhac': 'tháng'} %}
+{% set cho = ct.bao_ck|selectattr('trang_thai', 'equalto', 'ChoXacNhan')|list %}
+<p class="khong-in"><a href="{{ url_for('finance.danh_sach') }}">← Hóa đơn</a></p>
+{% if h.trang_thai_phat_hanh == 'Nhap' %}
+<div class="the nhan-manh khong-in">
+  <h2>Hóa đơn nháp – khách chưa nhìn thấy</h2>
+  <p class="nho">Kiểm tra tiền phòng, chỉ số và đơn giá. Sau khi phát hành, hóa đơn bị khóa và khách nhận thông báo trên cổng khách đang thuê.</p>
+  <div class="nhom-nut">
+    <form method="post" action="{{ url_for('quan_ly.phat_hanh_hoa_don', hoa_don_id=h.id) }}" onsubmit="return confirm('Phát hành và gửi hóa đơn {{ h.ma_hoa_don }} cho khách?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="chinh">Phát hành & gửi khách</button></form>
+    <a class="nut phu" href="{{ url_for('quan_ly.hoa_don_thang_form', hoa_don_id=h.id) }}">Sửa nháp</a>
+    <form method="post" action="{{ url_for('quan_ly.xoa_hoa_don_nhap', hoa_don_id=h.id) }}" onsubmit="return confirm('Xóa hóa đơn nháp?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nguy-hiem">Xóa nháp</button></form>
+  </div>
+</div>
+{% endif %}
 <div class="the">
-  <h1>Hóa đơn {{ h.ma_hoa_don }} <span class="nhan {{ h.trang_thai }}">{{ TRANG_THAI_HD[h.trang_thai] }}</span></h1>
-  <div class="nho">Kỳ {{ h.ky }} · Căn hộ {{ h.ma_can_ho }} · Hợp đồng {{ h.ma_hop_dong }} · Khách thuê {{ h.ho_ten }} · Hạn thanh toán {{ h.han_thanh_toan }}</div>
-  <h2>Các khoản thu</h2>
-  <table>
-    <thead><tr><th>Khoản mục</th><th class="so-tien">Số lượng</th><th class="so-tien">Đơn giá</th><th class="so-tien">Thành tiền</th></tr></thead>
+  <div class="tieu-de-trang">
+    <div><h1>Hóa đơn {{ h.ma_hoa_don }}</h1>
+      <div class="phu-de">Kỳ {{ h.ky }} · Căn {{ h.ma_can_ho }} · Hợp đồng {{ h.ma_hop_dong }} · {{ h.ho_ten }}<br>Lập ngày {{ h.ngay_lap|ngay }}{% if h.ngay_phat_hanh %} · phát hành {{ h.ngay_phat_hanh|ngay }}{% endif %} · Hạn thanh toán <strong>{{ h.han_thanh_toan|ngay }}</strong></div></div>
+    <div>{{ nhan(h.hien_thi, TRANG_THAI_HIEN_THI[h.hien_thi]) }}
+      {% if cho %} <span class="nhan cho">Có chuyển khoản chờ xác nhận</span>{% endif %}</div>
+  </div>
+  <div class="cuon"><table class="the-bang">
+    <thead><tr><th>Khoản</th><th class="so-tien">Số lượng</th><th class="so-tien">Đơn giá</th><th class="so-tien">Thành tiền</th></tr></thead>
     <tbody>
     {% for c in ct.chi_tiet %}
-      <tr><td>{{ ten_km[c.khoan_muc] }}</td><td class="so-tien">{{ '%g' % c.so_luong }}</td><td class="so-tien">{{ c.don_gia|vnd }}</td><td class="so-tien">{{ c.thanh_tien|vnd }}</td></tr>
+      <tr><td data-nhan="Khoản"><strong>{{ c.mo_ta or c.khoan_muc }}</strong></td><td data-nhan="Số lượng" class="so-tien">{{ '%g' % c.so_luong }} {{ don_vi[c.khoan_muc] }}</td><td data-nhan="Đơn giá" class="so-tien">{{ c.don_gia|vnd }}</td><td data-nhan="Thành tiền" class="so-tien">{{ c.thanh_tien|vnd }}</td></tr>
     {% endfor %}
     </tbody>
-  </table>
+    <tfoot class="khong-mobile"><tr><td colspan="3">Tổng cộng</td><td class="so-tien">{{ ct.phai_thu|vnd }}</td></tr></tfoot>
+  </table></div>
   <div class="luoi" style="margin-top:12px">
-    <div><div class="nho">Tổng phải thu</div><div class="so">{{ ct.phai_thu|vnd }}</div></div>
-    <div><div class="nho">Đã thu</div><div class="so">{{ ct.thuc_thu|vnd }}</div></div>
-    <div><div class="nho">Còn phải trả</div><div class="so">{{ ct.cong_no|vnd }}</div></div>
+    <div class="chi-so"><div class="ten">Tổng phải trả</div><div class="gia-tri">{{ ct.phai_thu|vnd }}</div></div>
+    <div class="chi-so"><div class="ten">Đã trả (đã xác nhận)</div><div class="gia-tri">{{ ct.thuc_thu|vnd }}</div></div>
+    <div class="chi-so"><div class="ten">Còn phải trả</div><div class="gia-tri" style="color:var(--chinh-dam)">{{ ct.cong_no|vnd }}</div></div>
   </div>
+  {% if h.chi_so_dien_dau is not none %}<p class="nho" style="margin-top:8px">Chỉ số điện: đầu kỳ {{ h.chi_so_dien_dau|so }} → cuối kỳ {{ h.chi_so_dien_cuoi|so }} kWh · đơn giá {{ h.don_gia_dien|vnd }}/kWh · giá thuê áp dụng {{ h.gia_thue_ap_dung|vnd }}.</p>{% endif %}
+  <p class="nho" style="margin-top:8px">Tiền cọc không nằm trong hóa đơn tháng; được ghi trong hợp đồng.</p>
   <h2>Lịch sử thanh toán</h2>
-  <table>
-    <thead><tr><th>Lần</th><th>Ngày</th><th>Hình thức</th><th class="so-tien">Số tiền</th><th>Ghi chú</th></tr></thead>
+  <div class="cuon"><table class="the-bang">
+    <thead><tr><th>Lần</th><th>Ngày</th><th>Hình thức</th><th class="so-tien">Số tiền</th><th>Mã giao dịch / nguồn xác nhận</th><th>Ghi chú</th></tr></thead>
     <tbody>
     {% for t in ct.thanh_toan %}
-      <tr><td>{{ loop.index }}</td><td>{{ t.ngay_thanh_toan }}</td><td>{{ PHUONG_THUC[t.phuong_thuc] }}</td><td class="so-tien">{{ t.so_tien|vnd }}</td><td>{{ t.ghi_chu or '' }}</td></tr>
+      <tr><td data-nhan="Lần">{{ loop.index }}</td><td data-nhan="Ngày">{{ t.ngay_thanh_toan|ngay }}<div class="nho">ghi {{ t.thoi_diem_ghi|ngay }}</div></td><td data-nhan="Hình thức">{{ PHUONG_THUC[t.phuong_thuc] }}</td><td data-nhan="Số tiền" class="so-tien">{{ t.so_tien|vnd }}</td>
+        <td data-nhan="Mã giao dịch">{{ t.ma_giao_dich or '—' }}{% if t.nguon_xac_nhan %}<div class="nho">{{ NGUON_XAC_NHAN[t.nguon_xac_nhan] }}</div>{% endif %}</td><td data-nhan="Ghi chú">{{ t.ghi_chu or '' }}</td></tr>
     {% else %}
-      <tr><td colspan="5">Chưa có lần thanh toán nào</td></tr>
+      <tr><td colspan="6" class="nho">Chưa có lần thanh toán nào được xác nhận.</td></tr>
     {% endfor %}
     </tbody>
-  </table>
-  <button class="phu khong-in" onclick="window.print()">In hóa đơn</button>
+  </table></div>
+  {% if ct.bao_ck %}
+  <h2>Báo chuyển khoản</h2>
+  <div class="cuon"><table class="the-bang">
+    <thead><tr><th>Ngày chuyển</th><th class="so-tien">Số tiền</th><th>Nội dung</th><th>Trạng thái</th>{% if ql %}<th></th>{% endif %}</tr></thead>
+    <tbody>{% for b in ct.bao_ck %}
+      <tr><td data-nhan="Ngày chuyển">{{ b.ngay_chuyen|ngay }}</td><td data-nhan="Số tiền" class="so-tien">{{ b.so_tien|vnd }}</td><td data-nhan="Nội dung">{{ b.noi_dung or '' }}</td>
+        <td data-nhan="Trạng thái">{{ nhan(b.trang_thai, TRANG_THAI_CK[b.trang_thai]) }}{% if b.ly_do %}<div class="nho">{{ b.ly_do }}</div>{% endif %}</td>
+        {% if ql %}<td class="khong-in">{% if b.trang_thai == 'ChoXacNhan' %}{% include "_xu_ly_ck.html" %}{% endif %}</td>{% endif %}</tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+  <div class="nhom-nut khong-in"><button class="phu" type="button" onclick="window.print()">In hóa đơn</button></div>
 </div>
-{% if g.tk.vai_tro == 'QuanLy' and ct.cong_no > 0 %}
-<div class="the khong-in">
-  <h2>Ghi nhận thanh toán</h2>
-  <form method="post" action="{{ url_for('finance.thanh_toan', hd_id=h.id) }}" class="dong">
+
+{% if not ql and ct.cong_no > 0 and qr %}
+<div class="the khong-in nhan-manh" id="thanh-toan">
+  <h2>Còn phải trả {{ ct.cong_no|vnd }}</h2>
+  <button class="chinh" type="button" style="width:100%;font-size:18px;padding:14px" onclick="document.getElementById('hop-thoai-qr').showModal()">Thanh toán</button>
+  <p class="nho" style="margin-top:6px">Mở mã QR không làm đổi trạng thái hóa đơn. Hóa đơn chỉ chuyển “Đã thanh toán” sau khi người quản lý đối soát giao dịch.</p>
+  <h3>Đã chuyển? Báo cho người quản lý</h3>
+  <form method="post" action="{{ url_for('finance.bao_chuyen_khoan', hd_id=h.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="hang">
-      <div><label for="ngay">Ngày thanh toán</label><input id="ngay" name="ngay" type="date" required></div>
-      <div><label for="so_tien">Số tiền (đồng)</label><input id="so_tien" name="so_tien" inputmode="numeric" required></div>
+      <div class="truong"><label for="so_tien">Số tiền đã chuyển (đ)</label><input id="so_tien" name="so_tien" inputmode="numeric" value="{{ ct.cong_no - cho|sum(attribute='so_tien') }}" required></div>
+      <div class="truong"><label for="ngay">Ngày chuyển</label><input id="ngay" name="ngay" type="date" max="{{ ngay_hom_nay }}" value="{{ ngay_hom_nay }}" required></div>
+    </div>
+    <div class="truong"><label for="noi_dung">Ghi chú (mã giao dịch nếu có)</label><input id="noi_dung" name="noi_dung"></div>
+    <button class="phu" style="margin-top:12px">Gửi báo chuyển khoản</button>
+  </form>
+</div>
+{% endif %}
+{% if qr %}
+<dialog class="hop-thoai" id="hop-thoai-qr" aria-labelledby="tieu-de-qr">
+  <div class="than">
+    <h2 id="tieu-de-qr" style="margin-top:0">Thanh toán hóa đơn {{ qr.ma_hoa_don }}</h2>
+    <div class="qr">{% if qr.demo %}<span class="nhan-demo">QR demo</span>{% endif %}
+      <img src="{{ url_for('finance.qr_svg', hd_id=h.id) }}" alt="Mã QR thanh toán {{ qr.so_tien|vnd }}" loading="lazy"></div>
+    {% if qr.demo %}<div class="thong-bao canh-bao" style="margin-top:8px">QR demo – chưa cấu hình tài khoản nhận thật, không dùng để chuyển tiền.</div>{% endif %}
+    <dl class="chi-doc">
+      <dt>Số tiền</dt><dd><strong style="font-size:20px">{{ qr.so_tien|vnd }}</strong></dd>
+      <dt>Ngân hàng</dt><dd>{{ qr.ngan_hang }}</dd>
+      {% if not qr.demo %}<dt>Số tài khoản</dt><dd>{{ qr.so_tai_khoan }}</dd><dt>Chủ tài khoản</dt><dd>{{ qr.chu_tai_khoan }}</dd>{% endif %}
+    </dl>
+    <label class="nho" for="nd-ck">Nội dung chuyển khoản (ghi đúng để đối soát)</label>
+    <div class="sao-chep"><code id="nd-ck">{{ qr.noi_dung }}</code>
+      <button class="phu nho-gon" type="button" onclick="var t=document.getElementById('nd-ck').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){this.textContent='Đã chép'}.bind(this),function(){prompt('Sao chép nội dung:',t)})">Sao chép</button></div>
+    <p class="nho">Sau khi chuyển, trạng thái vẫn là “{{ TRANG_THAI_HIEN_THI[h.hien_thi] }}” cho tới khi giao dịch được xác nhận.</p>
+    <form method="dialog"><button class="phu" style="width:100%">Đóng</button></form>
+  </div>
+</dialog>
+{% endif %}
+{% if not ql and ct.cong_no == 0 and ct.thanh_toan %}
+<div class="the"><div class="thong-bao ok" role="status">Đã thanh toán đủ {{ ct.phai_thu|vnd }}{% set cuoi = ct.thanh_toan|last %} · ngày {{ cuoi.ngay_thanh_toan|ngay }}{% if cuoi.ma_giao_dich %} · mã giao dịch {{ cuoi.ma_giao_dich }}{% endif %}.</div></div>
+{% endif %}
+
+{% if ql and ct.cong_no > 0 and h.trang_thai_phat_hanh == 'DaPhatHanh' %}
+<div class="the khong-in">
+  <h2>Đối soát giao dịch chuyển khoản</h2>
+  <p class="nho">Đối chiếu sao kê theo nội dung <code>{{ h.noi_dung_ck or h.ma_hoa_don }}</code>. Mỗi mã giao dịch chỉ ghi nhận một lần.</p>
+  <form method="post" action="{{ url_for('finance.doi_soat', hd_id=h.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="nguon" value="QuanLyDoiSoat">
+    <div class="hang">
+      <div class="truong"><label for="ma_giao_dich">Mã giao dịch / tham chiếu</label><input id="ma_giao_dich" name="ma_giao_dich" required></div>
+      <div class="truong"><label for="so_tien_ds">Số tiền (đ)</label><input id="so_tien_ds" name="so_tien" inputmode="numeric" value="{{ ct.cong_no }}" required></div>
+      <div class="truong"><label for="ngay_ds">Ngày giao dịch</label><input id="ngay_ds" name="ngay" type="date" max="{{ ngay_hom_nay }}" value="{{ ngay_hom_nay }}" required></div>
+    </div>
+    <button class="chinh" style="margin-top:12px">Xác nhận đã nhận tiền</button>
+  </form>
+  {% if qr and qr.demo %}
+  <form method="post" action="{{ url_for('finance.doi_soat', hd_id=h.id) }}" style="margin-top:12px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="nguon" value="MoPhongDemo"><input type="hidden" name="ma_giao_dich" value="{{ ma_gd_mau }}">
+    <input type="hidden" name="so_tien" value="{{ ct.cong_no }}"><input type="hidden" name="ngay" value="{{ ngay_hom_nay }}">
+    <button class="phu">Ghi nhận thanh toán mẫu (QR demo)</button>
+    <span class="nho">Mã giao dịch mẫu {{ ma_gd_mau }}</span>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if ql and ct.cong_no > 0 and h.trang_thai_phat_hanh == 'DaPhatHanh' %}
+<div class="the khong-in">
+  <h2>Ghi nhận thanh toán tiền mặt / trực tiếp</h2>
+  <form method="post" action="{{ url_for('finance.thanh_toan', hd_id=h.id) }}" class="dong"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="ma_yeu_cau" value="{{ ma_yeu_cau }}">
+    <div class="hang">
+      <div><label for="ngay">Ngày thanh toán</label><input id="ngay" name="ngay" type="date" max="{{ ngay_hom_nay }}" required></div>
+      <div><label for="so_tien">Số tiền (đ)</label><input id="so_tien" name="so_tien" inputmode="numeric" required></div>
       <div><label for="phuong_thuc">Hình thức</label>
         <select id="phuong_thuc" name="phuong_thuc">{% for k, v in PHUONG_THUC.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
     </div>
     <label for="ghi_chu">Ghi chú</label><input id="ghi_chu" name="ghi_chu">
-    <button class="chinh" type="submit">Lưu</button>
+    <button class="chinh" type="submit" style="margin-top:12px">Lưu</button>
   </form>
 </div>
 {% endif %}

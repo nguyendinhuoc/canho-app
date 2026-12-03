@@ -1,0 +1,19 @@
+{# Thành phần dùng chung: nhãn trạng thái, trường nhập có lỗi tại chỗ, trạng thái rỗng #}
+{% macro nhan(ma, chu) -%}<span class="nhan {{ TONE.get(ma, 'tt') }}">{{ chu }}</span>{%- endmacro %}
+
+{% macro truong(ten, nhan_truong, loi={}, gia_tri='', kieu='text', bat_buoc=false, goi_y='', thuoc_tinh='') -%}
+<div class="truong {{ 'co-loi' if loi.get(ten) }}">
+  <label for="{{ ten }}">{{ nhan_truong }}{% if bat_buoc %} <span class="bat-buoc" aria-hidden="true">*</span>{% endif %}</label>
+  {% if kieu == 'textarea' %}
+  <textarea id="{{ ten }}" name="{{ ten }}" {{ 'required' if bat_buoc }} {% if loi.get(ten) %}aria-invalid="true" aria-describedby="{{ ten }}-loi"{% endif %} {{ thuoc_tinh|safe }}>{{ gia_tri or '' }}</textarea>
+  {% else %}
+  <input id="{{ ten }}" name="{{ ten }}" type="{{ kieu }}" value="{{ gia_tri or '' }}" {{ 'required' if bat_buoc }} {% if loi.get(ten) %}aria-invalid="true" aria-describedby="{{ ten }}-loi"{% endif %} {{ thuoc_tinh|safe }}>
+  {% endif %}
+  {% if loi.get(ten) %}<div class="loi-truong" id="{{ ten }}-loi">{{ loi[ten] }}</div>{% elif goi_y %}<div class="goi-y">{{ goi_y }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro trong_rong(bieu_tuong, chu, link='', chu_link='') -%}
+<div class="trong-rong"><span class="bieu-tuong" aria-hidden="true">{{ bieu_tuong }}</span>{{ chu }}
+{% if link %}<div class="nhom-nut" style="justify-content:center"><a class="nut phu" href="{{ link }}">{{ chu_link }}</a></div>{% endif %}</div>
+{%- endmacro %}

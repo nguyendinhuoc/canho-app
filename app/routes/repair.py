@@ -2,11 +2,11 @@
 import uuid
 from pathlib import Path
 
-from flask import Blueprint, current_app, flash, g, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request, send_from_directory, url_for
 
 from ..db import get_db
 from ..services import LoiNghiepVu, repair
-from ..services.phan_quyen import la_quan_ly
+from ..services.phan_quyen import la_quan_ly, sql_toa
 from .auth import can_dang_nhap
 
 bp = Blueprint("repair", __name__, url_prefix="/sua-chua")
@@ -14,8 +14,9 @@ bp = Blueprint("repair", __name__, url_prefix="/sua-chua")
 
 def _can_ho_cua_toi(conn):
     if la_quan_ly(g.tk):
-        return conn.execute("""SELECT c.* FROM can_ho c JOIN hop_dong h ON h.can_ho_id=c.id AND h.trang_thai='HieuLuc'
-                               WHERE c.toa_nha=? ORDER BY c.ma_can_ho""", (g.tk["pham_vi"],)).fetchall()
+        dk, ts = sql_toa(g.tk)
+        return conn.execute(f"""SELECT c.* FROM can_ho c JOIN hop_dong h ON h.can_ho_id=c.id AND h.trang_thai='HieuLuc'
+                               WHERE {dk} ORDER BY c.ma_can_ho""", ts).fetchall()
     return conn.execute("""SELECT c.* FROM can_ho c JOIN hop_dong h ON h.can_ho_id=c.id
                            WHERE h.khach_thue_id=? AND h.trang_thai='HieuLuc'""", (g.tk["khach_thue_id"],)).fetchall()
 
@@ -32,6 +33,14 @@ def danh_sach():
 @can_dang_nhap
 def tao_moi():
     conn = get_db()
+
+    if not _can_ho_cua_toi(conn):
+        abort(
+            403,
+            description="Không có hợp đồng thuê đang hiệu lực "
+                    "để gửi yêu cầu sửa chữa mới."
+          )
+    
     if request.method == "POST":
         f = request.form
         tep = [t for t in request.files.getlist("anh") if t and t.filename]
@@ -39,12 +48,17 @@ def tao_moi():
         for t in tep:
             du_lieu = t.read()
             anh.append((t.filename, len(du_lieu), du_lieu))
+        da_ghi = []
         try:
             repair.kiem_tra_anh([(ten, kt) for ten, kt, _ in anh])
+            for ten, _, du_lieu in anh:
+                repair.kiem_tra_noi_dung_anh(ten, du_lieu)
             ten_luu = []
             for ten, _, du_lieu in anh:
-                moi = f"{uuid.uuid4().hex}{Path(ten).suffix.lower()}"
-                (Path(current_app.config["UPLOAD_FOLDER"]) / moi).write_bytes(du_lieu)
+                moi = f"{uuid.uuid4().hex}{Path(ten).suffix.lower()}"      # tên ngẫu nhiên, không dùng tên tệp của người gửi
+                duong_dan = Path(current_app.config["UPLOAD_FOLDER"]) / moi
+                duong_dan.write_bytes(du_lieu)
+                da_ghi.append(duong_dan)
                 ten_luu.append((moi, len(du_lieu)))
             yc = repair.tao_yeu_cau(conn, g.tk, f.get("can_ho_id", type=int) or 0, f.get("tieu_de"), f.get("noi_dung"),
                                     f.get("muc_uu_tien", "Thuong"), f.get("thoi_gian_co_mat"), f.get("nguon", "Web"),
@@ -52,6 +66,8 @@ def tao_moi():
             flash(f"Đã tạo yêu cầu {yc['ma_yeu_cau']} – trạng thái Chờ tiếp nhận", "ok")
             return redirect(url_for("repair.chi_tiet", yc_id=yc["id"]))
         except LoiNghiepVu as e:
+            for duong_dan in da_ghi:                               # yêu cầu không được tạo: không để lại tệp mồ côi
+                duong_dan.unlink(missing_ok=True)
             flash(e.thong_diep, "loi")
             return render_template("sc_moi.html", can_ho=_can_ho_cua_toi(conn), f=f, trung=(e.ma == "EX-SC-02"))
     return render_template("sc_moi.html", can_ho=_can_ho_cua_toi(conn), f={}, trung=False)
@@ -63,6 +79,21 @@ def chi_tiet(yc_id):
     yc = repair.lay_yeu_cau(get_db(), g.tk, yc_id)
     buoc = [moi for (cu, moi), (vai_tro, _) in repair.CHUYEN.items() if cu == yc["trang_thai"] and vai_tro == g.tk["vai_tro"]]
     return render_template("sc_ct.html", yc=yc, buoc=buoc)
+
+
+@bp.route("/<int:yc_id>/anh/<int:anh_id>")
+@can_dang_nhap
+def xem_anh(yc_id, anh_id):
+    """Ảnh đính kèm chỉ mở được khi người xem có quyền với yêu cầu (không phục vụ thư mục uploads công khai)."""
+    yc = repair.lay_yeu_cau(get_db(), g.tk, yc_id)
+    anh = next((a for a in yc["anh"] if a["id"] == anh_id), None)
+    if anh is None or Path(anh["ten_tep"]).name != anh["ten_tep"]:
+        abort(404)
+    if not (Path(current_app.config["UPLOAD_FOLDER"]) / anh["ten_tep"]).is_file():
+        abort(404, description="Ảnh minh họa của dữ liệu mẫu không có tệp thật")
+    resp = send_from_directory(current_app.config["UPLOAD_FOLDER"], anh["ten_tep"])
+    resp.headers["Content-Disposition"] = "inline"
+    return resp
 
 
 @bp.route("/<int:yc_id>/trang-thai", methods=("POST",))

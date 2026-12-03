@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macro.html" import nhan, trong_rong with context %}
+{% block title %}Hợp đồng{% endblock %}
+{% block content %}
+<div class="tieu-de-trang"><div><h1>Hợp đồng</h1><div class="phu-de">Hợp đồng chỉ có hiệu lực sau khi xác nhận ngày ký</div></div></div>
+<form class="loc" method="get">
+  <div><label for="trang_thai">Trạng thái</label><select id="trang_thai" name="trang_thai" onchange="this.form.submit()"><option value="">Tất cả</option>{% for k, v in TRANG_THAI_HOP_DONG.items() %}<option value="{{ k }}" {{ 'selected' if loc == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <noscript><button class="chinh">Lọc</button></noscript>
+</form>
+{% if ds %}
+<div class="cuon"><table class="the-bang">
+  <thead><tr><th>Mã</th><th>Căn</th><th>Bên B</th><th>Thời hạn</th><th class="so-tien">Giá thuê</th><th class="so-tien">Tiền cọc</th><th>Trạng thái</th></tr></thead>
+  <tbody>
+  {% for h in ds %}
+    <tr>
+      <td data-nhan="Mã"><a href="{{ url_for('quan_ly.chi_tiet_hop_dong', hd_id=h.id) }}"><strong>{{ h.ma_hop_dong }}</strong></a></td>
+      <td data-nhan="Căn">{{ h.ma_can_ho }}</td>
+      <td data-nhan="Bên B">{{ h.ten_khach or '—' }}</td>
+      <td data-nhan="Thời hạn">{{ h.ngay_bat_dau|ngay }} – {{ h.ngay_ket_thuc|ngay }}</td>
+      <td data-nhan="Giá thuê" class="so-tien">{{ h.gia_thue|vnd }}</td>
+      <td data-nhan="Tiền cọc" class="so-tien">{{ h.tien_coc|vnd }}</td>
+      <td data-nhan="Trạng thái">{{ nhan(h.trang_thai, TRANG_THAI_HOP_DONG[h.trang_thai]) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<div class="the">{{ trong_rong('▤', 'Không có hợp đồng ở trạng thái này.') }}</div>{% endif %}
+{% endblock %}

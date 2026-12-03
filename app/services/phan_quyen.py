@@ -15,6 +15,25 @@ def la_khach(tk) -> bool:
     return tk is not None and tk["vai_tro"] == KHACH_THUE
 
 
+def ds_toa(tk) -> list:
+    """Danh sách tòa nhà người quản lý được cấp (pham_vi dạng 'A' hoặc 'B,C')."""
+    return [t.strip() for t in (tk["pham_vi"] or "").split(",") if t.strip()] if la_quan_ly(tk) else []
+
+
+def trong_pham_vi(tk, toa_nha: str) -> bool:
+    return toa_nha in ds_toa(tk)
+
+
+def sql_toa(tk, cot: str = "c.toa_nha", toa: str = "") -> tuple:
+    """Mệnh đề SQL giới hạn theo phạm vi; `toa` (nếu có) lọc thêm một tòa trong phạm vi."""
+    ds = ds_toa(tk)
+    if toa:
+        ds = [t for t in ds if t == toa]
+    if not ds:
+        return "0", []
+    return f"{cot} IN ({','.join('?' * len(ds))})", ds
+
+
 def yeu_cau_quan_ly(tk) -> None:
     if not la_quan_ly(tk):
         raise KhongCoQuyen("Chức năng chỉ dành cho người quản lý")
@@ -26,9 +45,11 @@ def kiem_tra_can_ho(conn: sqlite3.Connection, tk, can_ho_id: int, can_hop_dong_h
     if ch is None:
         raise KhongCoQuyen("Không tìm thấy căn hộ")
     if la_quan_ly(tk):
-        if ch["toa_nha"] != tk["pham_vi"]:
+        if not trong_pham_vi(tk, ch["toa_nha"]):
             raise KhongCoQuyen("Căn hộ ngoài phạm vi quản lý")
         return
+    if not la_khach(tk):
+        raise KhongCoQuyen("Vai trò không hợp lệ")
     sql = "SELECT 1 FROM hop_dong WHERE can_ho_id=? AND khach_thue_id=?"
     if can_hop_dong_hieu_luc:
         sql += " AND trang_thai='HieuLuc'"
@@ -44,8 +65,8 @@ def kiem_tra_hoa_don(conn: sqlite3.Connection, tk, hoa_don_id: int):
                          JOIN can_ho c ON c.id = h.can_ho_id WHERE hd.id=?""", (hoa_don_id,)).fetchone()
     if hd is None:
         raise KhongCoQuyen("Không tìm thấy hóa đơn")
-    if la_quan_ly(tk) and hd["toa_nha"] == tk["pham_vi"]:
+    if la_quan_ly(tk) and trong_pham_vi(tk, hd["toa_nha"]):
         return hd
-    if la_khach(tk) and hd["khach_thue_id"] == tk["khach_thue_id"]:
-        return hd
+    if la_khach(tk) and hd["khach_thue_id"] == tk["khach_thue_id"] and hd["trang_thai_phat_hanh"] == "DaPhatHanh":
+        return hd                                   # hóa đơn nháp chỉ người quản lý thấy
     raise KhongCoQuyen("Không có quyền truy cập hóa đơn này")

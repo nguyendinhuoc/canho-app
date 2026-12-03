@@ -1,0 +1,40 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.10.11, pytest-8.3.3, pluggy-1.7.0
+rootdir: /Users/nguyentuyetmai/CNPM/canho-app
+configfile: pytest.ini
+testpaths: tests
+plugins: cov-5.0.0
+collected 78 items
+
+tests/test_cho_thue.py ......................                            [ 28%]
+tests/test_migrate.py ...                                                [ 32%]
+tests/test_phan_quyen.py .........                                       [ 43%]
+tests/test_sua_chua.py ......................                            [ 71%]
+tests/test_tai_khoan.py ......                                           [ 79%]
+tests/test_thanh_toan.py ................                                [100%]
+
+--------- coverage: platform darwin, python 3.10.11-final-0 ----------
+Name                         Stmts   Miss  Cover   Missing
+----------------------------------------------------------
+app/__init__.py                 66      5    92%   47-50, 74
+app/db.py                       96      1    99%   40
+app/migrate.py                  61      4    93%   206, 209-211
+app/routes/__init__.py           0      0   100%
+app/routes/auth.py              75      6    92%   39, 82, 85, 87, 89, 95
+app/routes/cong_khai.py         83      9    89%   29, 42-44, 81-82, 92-94
+app/routes/finance.py           47      2    96%   20, 54
+app/routes/khach.py             32      1    97%   14
+app/routes/quan_ly.py          188     34    82%   43-44, 60-61, 65-75, 84-85, 99, 107-112, 164, 166, 179-182, 193-196, 225-227, 249-251
+app/routes/repair.py            76     14    82%   56-57, 77-78, 85-90, 96-99
+app/services/__init__.py        10      0   100%
+app/services/bao_cao.py         45      1    98%   47
+app/services/cho_thue.py       313     64    80%   35-36, 64, 66, 68, 83, 87, 92, 103, 131-132, 148, 151-152, 175, 180, 183, 185, 187, 190, 192, 194, 199, 203, 224-225, 236, 238, 244, 248-250, 257, 260, 264, 269, 271, 275, 291, 303, 342, 344, 348, 369, 377-382, 390, 394, 396, 398, 407-409, 414-420
+app/services/dien_nuoc.py       87     18    79%   17, 22-24, 54, 56-58, 71, 92, 95, 97, 118-123
+app/services/finance.py        122     10    92%   22, 45-46, 48, 83, 88-90, 92, 108
+app/services/phan_quyen.py      44      3    93%   33, 46, 65
+app/services/repair.py         141     13    91%   69, 75, 94-96, 104, 106, 127, 131, 141, 143, 171-172
+----------------------------------------------------------
+TOTAL                         1486    185    88%
+
+
+============================= 78 passed in 29.30s ==============================

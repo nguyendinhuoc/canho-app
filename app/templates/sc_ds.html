@@ -15,16 +15,22 @@
     <div><button class="chinh">Lọc</button></div>
   </div>
 </form>
-<a class="nut khong-in" href="{{ url_for('repair.tao_moi') }}">{{ 'Ghi nhận yêu cầu thay khách' if g.tk.vai_tro == 'QuanLy' else 'Gửi yêu cầu mới' }}</a>
+{% if can_ho %}
+<a class="nut khong-in" href="{{ url_for('repair.tao_moi') }}">
+  {{ 'Ghi nhận yêu cầu thay khách' if g.tk.vai_tro == 'QuanLy' else 'Gửi yêu cầu mới' }}
+</a>
+{% elif g.tk.vai_tro == 'KhachThue' %}
+<p>Bạn không có hợp đồng thuê đang hiệu lực nên không thể gửi yêu cầu sửa chữa mới.</p>
+{% endif %}
 <div class="cuon" style="margin-top:12px">
 <table class="the-bang">
   <thead><tr><th>Mã</th><th>Căn hộ</th><th>Tiêu đề</th><th>Ưu tiên</th><th>Nguồn</th><th>Ngày gửi</th><th>Trạng thái</th></tr></thead>
   <tbody>
   {% for y in ds %}
     <tr><td data-nhan="Mã"><a href="{{ url_for('repair.chi_tiet', yc_id=y.id) }}">{{ y.ma_yeu_cau }}</a></td><td data-nhan="Căn hộ">{{ y.ma_can_ho }}</td>
-      <td data-nhan="Tiêu đề">{{ y.tieu_de }}</td><td data-nhan="Ưu tiên"><span class="nhan {{ y.muc_uu_tien }}">{{ UU_TIEN[y.muc_uu_tien] }}</span></td>
-      <td data-nhan="Nguồn">{{ NGUON[y.nguon_tiep_nhan] }}</td><td data-nhan="Ngày gửi">{{ y.ngay_gui[:10] }}</td>
-      <td data-nhan="Trạng thái"><span class="nhan {{ y.trang_thai }}">{{ TRANG_THAI[y.trang_thai] }}</span></td></tr>
+      <td data-nhan="Tiêu đề">{{ y.tieu_de }}</td><td data-nhan="Ưu tiên"><span class="nhan {{ TONE.get(y.muc_uu_tien) }}">{{ UU_TIEN[y.muc_uu_tien] }}</span></td>
+      <td data-nhan="Nguồn">{{ NGUON[y.nguon_tiep_nhan] }}</td><td data-nhan="Ngày gửi">{{ y.ngay_gui|ngay(false) }}</td>
+      <td data-nhan="Trạng thái"><span class="nhan {{ TONE.get(y.trang_thai) }}">{{ TRANG_THAI[y.trang_thai] }}</span></td></tr>
   {% else %}<tr><td colspan="7">Không có yêu cầu phù hợp</td></tr>{% endfor %}
   </tbody>
 </table>

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macro.html" import nhan with context %}
+{% block title %}Xem lại và đồng ý điều khoản{% endblock %}
+{% block content %}
+{% set buoc = 3 %}{% include "_cac_buoc.html" %}
+<p><a href="{{ url_for('cong_khai.ho_so', ma=hs.ma_truy_cap) }}">← Sửa thông tin hồ sơ</a></p>
+<h1>Xem lại hồ sơ {{ hs.ma_ho_so }}</h1>
+<div class="luoi-2">
+  <div class="the">
+    <h2>Phòng thuê</h2>
+    {% set ph = hs.phong %}{% include "_phong_tom_tat.html" %}
+  </div>
+  <div class="the">
+    <h2>Người thuê (Bên B)</h2>
+    <dl class="chi-doc">
+      <dt>Họ và tên</dt><dd>{{ hs.ho_ten }}</dd><dt>Ngày sinh</dt><dd>{{ hs.ngay_sinh|ngay(false) }}</dd>
+      <dt>CCCD/CMND</dt><dd>{{ hs.so_giay_to }} · cấp {{ hs.ngay_cap|ngay(false) }} tại {{ hs.noi_cap }}</dd>
+      <dt>Thường trú</dt><dd>{{ hs.dia_chi }}</dd><dt>Liên hệ</dt><dd>{{ hs.so_dien_thoai }} · {{ hs.email }}</dd>
+      <dt>Số người ở</dt><dd>{{ hs.so_nguoi_o }}</dd>
+      <dt>Thời hạn</dt><dd>{{ hs.thoi_han_thang }} tháng từ {{ hs.ngay_bat_dau|ngay(false) }}</dd>
+    </dl>
+  </div>
+</div>
+<div class="the">
+  <h2>Điều khoản hợp đồng – phiên bản {{ phien_ban }}</h2>
+  <div class="dieu-khoan" tabindex="0" aria-label="Nội dung điều khoản">
+    {% for ten, nd in dieu_khoan %}<h3>Điều {{ loop.index }}. {{ ten }}</h3><p>{{ nd }}</p>{% endfor %}
+  </div>
+  <form method="post" style="margin-top:16px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="phien_ban" value="{{ phien_ban }}">
+    <label class="{{ 'co-loi' if loi.get('dong_y') }}" style="display:flex;gap:10px;align-items:flex-start;font-weight:600">
+      <input type="checkbox" name="dong_y" value="1" required style="width:22px;height:22px;flex:0 0 auto">
+      Tôi đồng ý với các điều khoản của hợp đồng</label>
+    {% if loi.get('dong_y') %}<div class="loi-truong">{{ loi.dong_y }}</div>{% endif %}
+    <button class="chinh" style="width:100%;margin-top:12px">Xác nhận và lập hợp đồng PDF</button>
+    <p class="nho" style="margin-top:6px">Hệ thống lưu phiên bản điều khoản và thời điểm bạn đồng ý, sau đó lập hợp đồng ở trạng thái “Chờ ký”.</p>
+  </form>
+</div>
+{% endblock %}

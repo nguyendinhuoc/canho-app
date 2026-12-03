@@ -154,10 +154,10 @@ def test_TC_SC_15_danh_sach_va_lich_su_theo_quyen(conn, tk):
 def test_TC_SC_16_giao_dien_gui_kem_anh_va_cap_nhat(login, client):
     login("kt01")
     r = client.post("/sua-chua/moi", data={"can_ho_id": "1", "tieu_de": "Điều hòa chảy nước", "noi_dung": "Điều hòa chảy nước xuống sàn",
-                                           "muc_uu_tien": "Gap", "anh": (io.BytesIO(b"\x89PNG demo"), "dieu-hoa.png")},
+                                           "muc_uu_tien": "Gap", "anh": (io.BytesIO(b"\x89PNG\r\n\x1a\n demo"), "dieu-hoa.png")},
                     content_type="multipart/form-data", follow_redirects=True)
     trang = r.get_data(as_text=True)
-    assert "Chờ tiếp nhận" in trang and "Ảnh đính kèm: 1" in trang
+    assert "Chờ tiếp nhận" in trang and "Ảnh đính kèm (1)" in trang
     client.post("/dang-xuat")
     login("ql01")
     r = client.post("/sua-chua/1/trang-thai", data={"trang_thai_moi": "DaTiepNhan", "phien_ban": "1"}, follow_redirects=True)

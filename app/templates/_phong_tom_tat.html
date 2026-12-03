@@ -1,0 +1,8 @@
+{# Thông tin phòng tự điền từ hệ thống (chỉ đọc). Biến: ph #}
+<dl class="chi-doc">
+  <dt>Mã phòng</dt><dd><strong>{{ ph.ma_can_ho }}</strong> · {{ ph.ten_loai or ph.loai }}</dd>
+  <dt>Địa chỉ</dt><dd>{{ ph.ten_toa }}, {{ ph.dia_chi_toa }} · <a href="{{ ph.link_maps }}" target="_blank" rel="noopener">Google Maps</a></dd>
+  <dt>Diện tích</dt><dd>{{ '%g' % ph.dien_tich }} m²</dd>
+  <dt>Giá thuê</dt><dd><strong>{{ ph.gia_niem_yet|vnd }}</strong> / tháng</dd>
+  <dt>Tiền cọc</dt><dd>{{ ph.so_thang_coc }} tháng × {{ ph.gia_niem_yet|vnd }} = <strong>{{ ph.tien_coc|vnd }}</strong></dd>
+</dl>

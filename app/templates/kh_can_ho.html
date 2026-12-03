@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macro.html" import trong_rong with context %}
+{% block title %}Căn hộ của tôi{% endblock %}
+{% block content %}
+<h1>Căn hộ của tôi</h1>
+{% for hd in ds %}
+<div class="the">
+  <h2>Căn {{ hd.ma_can_ho }} <span class="nhan tin">Đang thuê</span></h2>
+  <dl class="chi-doc">
+    <dt>Địa chỉ</dt><dd>{{ hd.dia_chi_can_ho }}</dd>
+    <dt>Diện tích</dt><dd>{{ '%g' % hd.dien_tich }} m²{% if hd.loai %} · {{ hd.loai }}{% endif %}</dd>
+    <dt>Tiện nghi</dt><dd>{{ (hd.tien_nghi or '—').replace(';', ',') }}</dd>
+    <dt>Thời hạn</dt><dd>{{ hd.ngay_bat_dau|ngay }} – {{ hd.ngay_ket_thuc|ngay }}</dd>
+    <dt>Tiền thuê</dt><dd>{{ hd.gia_thue|vnd }} / tháng</dd>
+    <dt>Tiền cọc đã đặt</dt><dd>{{ hd.tien_coc|vnd }}</dd>
+    {% for p in hd.phi %}<dt>{{ p.ten }}</dt><dd>{{ p.don_gia|vnd }} / {{ p.don_vi }}</dd>{% endfor %}
+    <dt>Liên hệ quản lý</dt><dd>{{ hd.ben_a_dien_thoai }}</dd>
+  </dl>
+  <div class="nhom-nut"><a class="nut" href="{{ url_for('repair.tao_moi') }}">Báo sửa chữa</a><a class="nut phu" href="{{ url_for('khach.in_hop_dong', hd_id=hd.id) }}">Xem hợp đồng</a></div>
+</div>
+{% else %}
+<div class="the">{{ trong_rong('▣', 'Bạn không có căn hộ đang thuê.') }}</div>
+{% endfor %}
+{% endblock %}

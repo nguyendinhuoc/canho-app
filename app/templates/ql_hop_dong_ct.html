@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% from "_macro.html" import nhan, truong with context %}
+{% block title %}Hợp đồng {{ hd.ma_hop_dong }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('quan_ly.hop_dong') }}">← Hợp đồng</a></p>
+<div class="tieu-de-trang">
+  <div><h1>Hợp đồng {{ hd.ma_hop_dong }} {{ nhan(hd.trang_thai, TRANG_THAI_HOP_DONG[hd.trang_thai]) }}</h1>
+    <div class="phu-de">Căn {{ hd.ma_can_ho }} · lập ngày {{ hd.ngay_lap|ngay }}{% if hd.ngay_ky %} · ký ngày {{ hd.ngay_ky|ngay }}{% endif %}</div></div>
+  <div class="nhom-nut" style="margin:0">
+    <a class="nut phu" href="{{ url_for('quan_ly.in_hop_dong', hd_id=hd.id) }}">Xem / in hợp đồng</a>
+    {% if yc %}<a class="nut phu" href="{{ url_for('quan_ly.chi_tiet_yeu_cau', yc_id=yc.id) }}">Yêu cầu thuê</a>{% endif %}
+  </div>
+</div>
+
+{% if hd.trang_thai == 'Nhap' %}
+  <div class="thong-bao tin">Đang giữ căn, chờ khách điền thông tin Bên B. Gửi khách mã tra cứu <strong>{{ yc.ma_tra_cuu if yc else '' }}</strong>
+    (trang Tra cứu yêu cầu). Muốn hủy giữ căn: mở <a href="{{ url_for('quan_ly.chi_tiet_yeu_cau', yc_id=yc.id) if yc else '#' }}">yêu cầu thuê</a>.</div>
+{% elif hd.trang_thai == 'ChoKy' %}
+<div class="the nhan-manh">
+  <h2>Xác nhận hai bên đã ký</h2>
+  <p>Chỉ xác nhận sau khi hai bên đã ký bản giấy. Hệ thống lưu người và thời điểm xác nhận, cùng lúc chuyển hợp đồng thành Đã ký,
+    khách thành Đang thuê, phòng thành Đã cho thuê và cấp (hoặc kích hoạt lại) tài khoản cổng khách. Bấm lại không tạo trùng.</p>
+  <form method="post" action="{{ url_for('quan_ly.xac_nhan_ky', hd_id=hd.id) }}" onsubmit="return confirm('Xác nhận hai bên đã ký hợp đồng {{ hd.ma_hop_dong }}?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="hang"><div class="truong"><label for="ngay_ky">Ngày ký</label><input id="ngay_ky" type="date" name="ngay_ky" value="{{ ngay_hom_nay }}" max="{{ ngay_hom_nay }}" required></div>
+    <div style="flex:0 0 auto"><button class="chinh">Xác nhận đã ký</button></div></div>
+  </form>
+</div>
+{% endif %}
+
+<div class="luoi-2">
+  <div class="the">
+    <h2>Tiền cọc {{ nhan(hd.trang_thai_coc, TRANG_THAI_COC[hd.trang_thai_coc]) }}</h2>
+    <dl class="chi-doc">
+      <dt>Giá thuê lúc lập</dt><dd>{{ hd.gia_thue|vnd }} / tháng</dd>
+      <dt>Tiền cọc</dt><dd>{% if hd.so_thang_coc %}{{ hd.so_thang_coc }} tháng × {{ hd.gia_thue|vnd }} = {% endif %}<strong>{{ hd.tien_coc|vnd }}</strong></dd>
+      {% if hd.ngay_thu_coc %}<dt>Ngày thu</dt><dd>{{ hd.ngay_thu_coc|ngay }}</dd>{% endif %}
+    </dl>
+    <p class="nho">Trạng thái thu cọc theo dõi riêng – đồng ý điều khoản hay xác nhận ký không tự ghi “đã thu”.</p>
+    {% if hd.trang_thai_coc == 'ChuaThu' and hd.trang_thai in ('ChoKy', 'HieuLuc') %}
+    <form method="post" action="{{ url_for('quan_ly.thu_coc', hd_id=hd.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="hang"><div class="truong"><label for="ngay_thu_coc">Ngày thu cọc</label><input id="ngay_thu_coc" type="date" name="ngay_thu_coc" value="{{ ngay_hom_nay }}" max="{{ ngay_hom_nay }}" required></div>
+      <div style="flex:0 0 auto"><button class="phu">Ghi nhận đã thu cọc</button></div></div>
+    </form>
+    {% endif %}
+  </div>
+  <div class="the">
+    <h2>Điều khoản & PDF</h2>
+    <dl class="chi-doc">
+      <dt>Điều khoản</dt><dd>{{ ('phiên bản ' ~ hd.dieu_khoan_phien_ban ~ ' · đồng ý ' ~ (hd.thoi_diem_dong_y|ngay)) if hd.dieu_khoan_phien_ban else '—' }}</dd>
+      <dt>Tệp PDF</dt><dd>{{ hd.ten_pdf or '—' }}</dd>
+      {% if hd.thoi_diem_xac_nhan_ky %}<dt>Xác nhận đã ký</dt><dd>{{ (nguoi_ky.ho_ten or nguoi_ky.ten_dang_nhap) if nguoi_ky else '' }} · {{ hd.thoi_diem_xac_nhan_ky|ngay }}</dd>{% endif %}
+    </dl>
+    {% if hd.sha256_pdf %}<div class="nhom-nut">
+      <a class="nut phu" href="{{ url_for('quan_ly.pdf_hop_dong', hd_id=hd.id) }}" target="_blank" rel="noopener">Xem PDF</a>
+      <a class="nut phu" href="{{ url_for('quan_ly.pdf_hop_dong', hd_id=hd.id, tai=1) }}">Tải PDF</a></div>{% endif %}
+  </div>
+</div>
+
+<div class="luoi-2">
+  <div class="the">
+    <h2>Bên A</h2>
+    <dl class="chi-doc"><dt>Tên</dt><dd>{{ hd.ben_a_ten }}</dd><dt>Số giấy tờ</dt><dd>{{ hd.ben_a_so_giay_to }}</dd>
+      <dt>Địa chỉ</dt><dd>{{ hd.ben_a_dia_chi }}</dd><dt>Điện thoại</dt><dd>{{ hd.ben_a_dien_thoai }}</dd></dl>
+    <h2>Bên B {% if not hd.du_ben_b %}<span class="nhan cho">Chưa đủ thông tin</span>{% endif %}</h2>
+    <dl class="chi-doc"><dt>Họ tên</dt><dd>{{ hd.ben_b_ho_ten or '—' }}</dd><dt>CMND/CCCD</dt><dd>{{ hd.ben_b_so_giay_to or '—' }}</dd>
+      <dt>Ngày cấp – nơi cấp</dt><dd>{{ hd.ben_b_ngay_cap|ngay or '—' }} – {{ hd.ben_b_noi_cap or '—' }}</dd>
+      <dt>Địa chỉ thường trú</dt><dd>{{ hd.ben_b_dia_chi or '—' }}</dd><dt>Điện thoại</dt><dd>{{ hd.ben_b_dien_thoai or '—' }}</dd>
+      {% if hd.ma_khach %}<dt>Mã khách</dt><dd>{{ hd.ma_khach }}</dd>{% endif %}</dl>
+  </div>
+  <div class="the">
+    <h2>Nội dung thuê</h2>
+    {% include "_dieu_khoan.html" %}
+  </div>
+</div>
+
+<div class="the">
+  <h2>Lịch sử gia hạn</h2>
+  {% if hd.gia_han %}
+  <div class="cuon"><table>
+    <thead><tr><th>Lần</th><th>Ngày gia hạn</th><th>Thời hạn mới</th><th class="so-tien">Giá thuê</th><th>Ghi chú</th></tr></thead>
+    <tbody>{% for g_ in hd.gia_han %}<tr><td>{{ loop.index }}</td><td>{{ g_.ngay_gia_han|ngay }}</td><td>{{ g_.tu_ngay|ngay }} – {{ g_.den_ngay|ngay }}</td><td class="so-tien">{{ g_.gia_thue|vnd }}</td><td>{{ g_.ghi_chu or '' }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="nho">Chưa gia hạn lần nào.</p>{% endif %}
+  {% if hd.trang_thai == 'HieuLuc' %}
+  <form method="post" action="{{ url_for('quan_ly.gia_han', hd_id=hd.id) }}" style="margin-top:12px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="hang">
+      <div class="truong"><label for="den_ngay">Gia hạn đến ngày</label><input id="den_ngay" type="date" name="den_ngay" min="{{ hd.ngay_ket_thuc }}" required></div>
+      <div class="truong"><label for="gia_thue">Giá thuê mới (đ/tháng)</label><input id="gia_thue" name="gia_thue" value="{{ hd.gia_thue }}" inputmode="numeric" required></div>
+      <div class="truong"><label for="ghi_chu">Ghi chú</label><input id="ghi_chu" name="ghi_chu"></div>
+      <div style="flex:0 0 auto"><button class="phu">Gia hạn</button></div>
+    </div>
+  </form>
+  {% endif %}
+</div>
+
+{% if hd.trang_thai == 'HieuLuc' %}
+<div class="the">
+  <h2>Kết thúc hợp đồng</h2>
+  <p class="nho">Lập biên bản khi khách trả căn (đúng hạn hoặc trước hạn). Hợp đồng chuyển Đã kết thúc; căn trở lại Trống hoặc Bảo trì nếu cần sửa chữa. Khách vẫn đăng nhập được để xem lịch sử và công nợ nhưng không gửi yêu cầu sửa chữa mới.</p>
+  {% if cong_no > 0 %}<div class="thong-bao loi" role="alert">Hợp đồng còn công nợ {{ cong_no|vnd }} – đối chiếu trước khi hoàn cọc.</div>{% endif %}
+  <form method="post" action="{{ url_for('quan_ly.ket_thuc', hd_id=hd.id) }}" onsubmit="return confirm('Kết thúc hợp đồng {{ hd.ma_hop_dong }}? Không thể hoàn tác.')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="hang">
+      {{ truong('ngay_thuc_te', 'Ngày kết thúc thực tế', loi, f.get('ngay_thuc_te', ngay_hom_nay), kieu='date', bat_buoc=true, thuoc_tinh='min="' ~ hd.ngay_bat_dau ~ '" max="' ~ ([ngay_hom_nay, hd.ngay_ket_thuc]|min) ~ '"') }}
+      {{ truong('tien_coc_hoan', 'Tiền cọc hoàn trả (đ)', loi, f.get('tien_coc_hoan', hd.tien_coc), bat_buoc=true, goi_y='Tối đa ' ~ (hd.tien_coc|vnd), thuoc_tinh='inputmode="numeric"') }}
+    </div>
+    {{ truong('ly_do', 'Lý do / ghi chú bàn giao', loi, f.get('ly_do'), kieu='textarea', bat_buoc=true) }}
+    <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" name="can_sua_chua" value="1" style="width:auto" {{ 'checked' if f.get('can_sua_chua') }}> Căn cần sửa chữa sau khi trả (chuyển sang Bảo trì)</label>
+    <button class="phu">Kết thúc hợp đồng</button>
+  </form>
+</div>
+{% elif ket_thuc %}
+<div class="the">
+  <h2>Biên bản kết thúc</h2>
+  <dl class="chi-doc"><dt>Ngày thực tế</dt><dd>{{ ket_thuc.ngay_thuc_te|ngay }}</dd><dt>Lý do</dt><dd>{{ ket_thuc.ly_do }}</dd>
+    <dt>Tiền cọc hoàn</dt><dd>{{ ket_thuc.tien_coc_hoan|vnd }}</dd><dt>Cần sửa chữa</dt><dd>{{ 'Có' if ket_thuc.can_sua_chua else 'Không' }}</dd>
+    <dt>Người xác nhận</dt><dd>{{ ket_thuc.ten_dang_nhap }} · {{ ket_thuc.thoi_diem|ngay }}</dd></dl>
+</div>
+{% endif %}
+
+<div class="the">
+  <h2>Nhật ký hợp đồng</h2>
+  {% if lich_su %}
+  <div class="cuon"><table class="the-bang">
+    <thead><tr><th>Thời điểm</th><th>Sự kiện</th><th>Trạng thái</th><th>Nội dung</th><th>Người thực hiện</th></tr></thead>
+    <tbody>{% for l in lich_su %}
+      {% set ten_sk = {'Tao': 'Chốt căn, tạo hợp đồng', 'BenB': 'Bên B', 'KichHoat': 'Xác nhận đã ký', 'GiaHan': 'Gia hạn', 'KetThuc': 'Kết thúc', 'Huy': 'Hủy giữ căn'} %}
+      <tr><td data-nhan="Thời điểm">{{ l.thoi_diem|ngay }}</td><td data-nhan="Sự kiện">{{ ten_sk[l.su_kien] }}</td>
+        <td data-nhan="Trạng thái">{{ nhan(l.trang_thai_moi, TRANG_THAI_HOP_DONG[l.trang_thai_moi]) }}</td>
+        <td data-nhan="Nội dung">{{ l.ly_do }}{% if l.ngay_ket_thuc_moi and l.su_kien in ('GiaHan', 'KetThuc') %}<div class="nho">{{ l.ngay_ket_thuc_cu|ngay }} → {{ l.ngay_ket_thuc_moi|ngay }}</div>{% endif %}</td>
+        <td data-nhan="Người thực hiện">{{ l.ten_dang_nhap or 'Khách (qua mã tra cứu)' }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="nho">Hợp đồng lập trước khi có nhật ký (dữ liệu cũ).</p>{% endif %}
+</div>
+
+{% if hoa_don %}
+<div class="the">
+  <h2>Hóa đơn của hợp đồng</h2>
+  <div class="cuon"><table class="the-bang">
+    <thead><tr><th>Mã</th><th>Kỳ</th><th class="so-tien">Tổng</th><th class="so-tien">Còn phải trả</th><th>Trạng thái</th></tr></thead>
+    <tbody>{% for h in hoa_don %}<tr><td data-nhan="Mã"><a href="{{ url_for('finance.chi_tiet', hd_id=h.id) }}">{{ h.ma_hoa_don }}</a></td><td data-nhan="Kỳ">{{ h.ky }}</td>
+      <td data-nhan="Tổng" class="so-tien">{{ h.tong_tien|vnd }}</td><td data-nhan="Còn phải trả" class="so-tien">{{ h.cong_no|vnd }}</td><td data-nhan="Trạng thái">{{ nhan(h.trang_thai, TRANG_THAI_HD[h.trang_thai]) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hợp đồng {{ hd.ma_hop_dong }}</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 20mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9efef; color: #111; font-family: "Times New Roman", Times, serif; font-size: 13.5pt; line-height: 1.45; }
+  .cong-cu { position: sticky; top: 0; z-index: 2; background: #0f6466; color: #fff; padding: 10px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-family: "Segoe UI", Roboto, Arial, sans-serif; font-size: 14px; }
+  .cong-cu a { color: #fff; }
+  .cong-cu .tieu-de { margin-right: auto; font-weight: 600; }
+  .cong-cu button { font: inherit; background: #fff; color: #0f6466; border: 0; border-radius: 8px; padding: 8px 16px; font-weight: 700; cursor: pointer; min-height: 40px; }
+  .cong-cu .trang-thai { background: rgba(255,255,255,.18); border-radius: 999px; padding: 2px 10px; }
+  .giay { width: 210mm; max-width: 100%; min-height: 297mm; margin: 16px auto; background: #fff; padding: 18mm 16mm 18mm 20mm; box-shadow: 0 2px 10px rgba(0,0,0,.12); position: relative; overflow: hidden; }
+  .ban-nhap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .ban-nhap span { transform: rotate(-30deg); font-size: 44pt; font-weight: 700; color: rgba(179, 38, 30, .13); border: 6px solid rgba(179, 38, 30, .13); padding: 6px 24px; white-space: nowrap; font-family: Arial, sans-serif; }
+  .giua { text-align: center; }
+  .quoc-hieu { font-weight: 700; }
+  .tieu-ngu { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  h1 { font-size: 16pt; text-align: center; margin: 18px 0 2px; }
+  h2 { font-size: 13.5pt; margin: 14px 0 6px; break-after: avoid; }
+  p { margin: 4px 0; text-align: justify; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 6px 0; }
+  th, td { border: 1px solid #555; padding: 4px 6px; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; font-size: 12.5pt; }
+  th { background: #f0f0f0; text-align: left; }
+  td.so { text-align: right; white-space: nowrap; }
+  .ben td:first-child { width: 34%; }
+  .trong { color: #999; letter-spacing: 1px; }
+  ul { margin: 2px 0 6px; padding-left: 22px; }
+  li { margin: 2px 0; text-align: justify; }
+  .ky { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; margin-top: 10mm; break-inside: avoid; }
+  .ky > div { border: 1px dashed #888; min-height: 42mm; padding: 6px; text-align: center; }
+  .ky .ten { margin-top: 26mm; font-weight: 700; }
+  .ghi-chu { font-size: 11pt; color: #444; font-style: italic; }
+  tr, .ky { break-inside: avoid; }
+  thead { display: table-header-group; }
+  @media (max-width: 820px) { .giay { width: auto; margin: 8px; padding: 16px; min-height: 0; font-size: 12pt; } .ky { gap: 8px; } }
+  @media print {
+    body { background: #fff; }
+    .cong-cu { display: none; }
+    .giay { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; overflow: visible; }
+    .ban-nhap { position: fixed; }
+    .ban-nhap span { font-size: 28pt; border-width: 4px; }
+  }
+</style>
+</head>
+<body>
+{% set da_ky = hd.trang_thai in ('HieuLuc', 'DaKetThuc') %}
+{% macro o(gia_tri, rong=28) %}{% if gia_tri %}{{ gia_tri }}{% else %}<span class="trong">{{ '.' * rong }}</span>{% endif %}{% endmacro %}
+<div class="cong-cu">
+  {% if quay_lai %}<a href="{{ quay_lai }}">← Quay lại</a>{% endif %}
+  <span class="tieu-de">Hợp đồng {{ hd.ma_hop_dong }}</span>
+  <span class="trang-thai">{{ TRANG_THAI_HOP_DONG[hd.trang_thai] }}</span>
+  <button type="button" onclick="window.print()">In / Lưu PDF</button>
+</div>
+<div class="giay">
+  {% if not da_ky %}<div class="ban-nhap" aria-hidden="true"><span>BẢN XEM TRƯỚC – CHƯA KÝ</span></div>{% endif %}
+  <div class="giua quoc-hieu">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+  <div class="giua tieu-ngu">Độc lập – Tự do – Hạnh phúc</div>
+  <h1>HỢP ĐỒNG THUÊ CĂN HỘ DỊCH VỤ</h1>
+  <div class="giua">Số: {{ hd.ma_hop_dong }}</div>
+  <p style="margin-top:10px">Căn cứ Bộ luật Dân sự năm 2015; Luật Nhà ở năm 2023 và nhu cầu của hai bên.</p>
+  <p>Hôm nay, ngày {{ o(hd.ngay_ky|ngay, 12) if hd.ngay_ky else o('', 12) }}, tại {{ hd.dia_chi_can_ho }}, chúng tôi gồm:</p>
+
+  <h2>Điều 1. Thông tin hai bên</h2>
+  <table class="ben">
+    <thead><tr><th colspan="2">BÊN CHO THUÊ (BÊN A)</th></tr></thead>
+    <tbody>
+      <tr><td>Tên</td><td>{{ hd.ben_a_ten }}</td></tr>
+      <tr><td>Số giấy tờ</td><td>{{ hd.ben_a_so_giay_to }}</td></tr>
+      <tr><td>Địa chỉ</td><td>{{ hd.ben_a_dia_chi }}</td></tr>
+      <tr><td>Điện thoại</td><td>{{ hd.ben_a_dien_thoai }}</td></tr>
+    </tbody>
+  </table>
+  <table class="ben">
+    <thead><tr><th colspan="2">BÊN THUÊ (BÊN B)</th></tr></thead>
+    <tbody>
+      <tr><td>Họ và tên</td><td>{{ o(hd.ben_b_ho_ten) }}</td></tr>
+      <tr><td>Số CMND/CCCD</td><td>{{ o(hd.ben_b_so_giay_to, 16) }}</td></tr>
+      <tr><td>Ngày cấp – Nơi cấp</td><td>{{ o(hd.ben_b_ngay_cap|ngay, 12) }} – {{ o(hd.ben_b_noi_cap, 20) }}</td></tr>
+      <tr><td>Địa chỉ thường trú</td><td>{{ o(hd.ben_b_dia_chi, 40) }}</td></tr>
+      <tr><td>Điện thoại</td><td>{{ o(hd.ben_b_dien_thoai, 12) }}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Điều 2. Nội dung thuê</h2>
+  <p>Bên A đồng ý cho Bên B thuê căn hộ <strong>{{ hd.ma_can_ho }}</strong> tại {{ hd.dia_chi_can_ho }}, diện tích {{ '%g' % hd.dien_tich }} m²{% if hd.loai %}, loại {{ hd.loai|lower }}{% endif %}, để ở.</p>
+  {% if hd.tien_nghi %}<p>Trang thiết bị bàn giao: {{ hd.tien_nghi.replace(';', ',') }}.</p>{% endif %}
+  <p>Thời hạn thuê: từ ngày <strong>{{ hd.ngay_bat_dau|ngay }}</strong> đến ngày <strong>{{ hd.ngay_ket_thuc|ngay }}</strong>.</p>
+
+  <h2>Điều 3. Giá thuê và các khoản phí</h2>
+  <table>
+    <thead><tr><th style="width:55%">Khoản</th><th style="width:25%" class="so">Đơn giá</th><th style="width:20%">Đơn vị</th></tr></thead>
+    <tbody>
+      <tr><td>Tiền thuê căn hộ</td><td class="so">{{ hd.gia_thue|vnd }}</td><td>tháng</td></tr>
+      {% for p in hd.phi %}<tr><td>{{ p.ten }}</td><td class="so">{{ p.don_gia|vnd }}</td><td>{{ p.don_vi }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p>Tiền điện, nước tính theo chỉ số công tơ ghi cuối mỗi tháng. Các khoản được ghi tách riêng trên hóa đơn hằng tháng.</p>
+
+  <h2>Điều 4. Tiền đặt cọc</h2>
+  <p>Bên B đặt cọc <strong>{{ hd.tien_coc|vnd }}</strong> khi ký hợp đồng. Tiền cọc được hoàn trả khi hết hạn hợp đồng sau khi trừ các khoản còn nợ (nếu có) và chi phí khắc phục hư hỏng do Bên B gây ra. Tiền cọc không dùng để trừ vào tiền thuê hằng tháng.</p>
+
+  <h2>Điều 5. Thanh toán</h2>
+  <p>Bên B thanh toán trước ngày <strong>{{ hd.han_thanh_toan }}</strong> hằng tháng theo hóa đơn, bằng tiền mặt hoặc chuyển khoản. Một hóa đơn có thể thanh toán nhiều lần; khoản chuyển khoản được ghi nhận sau khi Bên A đối chiếu và xác nhận.</p>
+
+  <h2>Điều 6. Trách nhiệm của Bên A</h2>
+  <ul>
+    <li>Bàn giao căn hộ và trang thiết bị đúng hiện trạng đã thỏa thuận, đúng thời hạn.</li>
+    <li>Tiếp nhận và xử lý yêu cầu sửa chữa; thông báo kết quả, chi phí và bên chịu chi phí.</li>
+    <li>Lập hóa đơn hằng tháng rõ ràng từng khoản; xác nhận thanh toán đúng số tiền đã nhận.</li>
+  </ul>
+
+  <h2>Điều 7. Trách nhiệm của Bên B</h2>
+  <ul>
+    <li>Sử dụng căn hộ đúng mục đích, giữ gìn trang thiết bị, tuân thủ nội quy tòa nhà.</li>
+    <li>Thanh toán đầy đủ, đúng hạn; báo ngay khi có hư hỏng.</li>
+    <li>Không tự ý sửa chữa cải tạo, không cho thuê lại khi chưa có đồng ý bằng văn bản của Bên A.</li>
+  </ul>
+
+  <h2>Điều 8. Điều khoản thực hiện</h2>
+  <ul>
+    <li>Hợp đồng có hiệu lực kể từ ngày hai bên ký. Bản xem trước hoặc bản in khi chưa ký không có giá trị.</li>
+    <li>Gia hạn hợp đồng được ghi vào bảng gia hạn dưới đây và có chữ ký xác nhận của hai bên.</li>
+    <li>Bên muốn chấm dứt trước hạn phải báo trước ít nhất 30 ngày. Tranh chấp được giải quyết bằng thương lượng, nếu không thành thì đưa ra Tòa án có thẩm quyền.</li>
+    <li>Hợp đồng lập thành 02 bản có giá trị như nhau, mỗi bên giữ 01 bản.</li>
+  </ul>
+
+  <h2>Bảng gia hạn hợp đồng</h2>
+  <table>
+    <thead><tr><th style="width:8%">Lần</th><th style="width:18%">Ngày gia hạn</th><th style="width:30%">Thời hạn mới</th><th style="width:20%" class="so">Giá thuê</th><th style="width:24%">Xác nhận hai bên</th></tr></thead>
+    <tbody>
+      {% for g_ in hd.gia_han %}
+        <tr><td>{{ loop.index }}</td><td>{{ g_.ngay_gia_han|ngay }}</td><td>{{ g_.tu_ngay|ngay }} – {{ g_.den_ngay|ngay }}</td><td class="so">{{ g_.gia_thue|vnd }}</td><td></td></tr>
+      {% endfor %}
+      {% for i in range(hd.gia_han|length, 3) %}<tr><td>{{ i + 1 }}</td><td>&nbsp;</td><td></td><td></td><td></td></tr>{% endfor %}
+    </tbody>
+  </table>
+
+  <div class="ky">
+    <div><strong>ĐẠI DIỆN BÊN A</strong><div class="ghi-chu">(Ký, ghi rõ họ tên)</div><div class="ten">{{ hd.ben_a_ten }}</div></div>
+    <div><strong>BÊN B</strong><div class="ghi-chu">(Ký, ghi rõ họ tên)</div><div class="ten">{{ hd.ben_b_ho_ten or '' }}</div></div>
+  </div>
+  {% if not da_ky %}<p class="ghi-chu" style="margin-top:8mm">Bản xem trước – hợp đồng chưa được ký và chưa có hiệu lực.</p>{% endif %}
+</div>
+</body>
+</html>

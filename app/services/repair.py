@@ -2,7 +2,7 @@
 import sqlite3
 
 from . import KhongCoQuyen, LoiNghiepVu
-from .phan_quyen import kiem_tra_can_ho, la_khach, la_quan_ly, yeu_cau_quan_ly
+from .phan_quyen import kiem_tra_can_ho, la_khach, la_quan_ly, sql_toa, trong_pham_vi, yeu_cau_quan_ly
 from ..db import now
 
 TRANG_THAI = {
@@ -47,6 +47,18 @@ def kiem_tra_anh(anh: list) -> None:
             raise LoiNghiepVu(f"Tệp {ten} không phải ảnh JPG/PNG", "EX-SC-01")
         if kich_thuoc > TOI_DA_DUNG_LUONG:
             raise LoiNghiepVu(f"Tệp {ten} vượt 5 MB", "EX-SC-01")
+
+
+CHU_KY_ANH = {".jpg": (b"\xff\xd8\xff",), ".jpeg": (b"\xff\xd8\xff",), ".png": (b"\x89PNG\r\n\x1a\n",)}
+
+
+def kiem_tra_noi_dung_anh(ten: str, du_lieu: bytes) -> None:
+    """Không tin phần mở rộng hay Content-Type do trình duyệt gửi: kiểm tra chữ ký tệp (magic bytes)."""
+    duoi = "." + ten.rsplit(".", 1)[-1].lower() if "." in ten else ""
+    if not du_lieu:
+        raise LoiNghiepVu(f"Tệp {ten} rỗng", "EX-SC-01")
+    if not any(du_lieu.startswith(ck) for ck in CHU_KY_ANH.get(duoi, ())):
+        raise LoiNghiepVu(f"Nội dung tệp {ten} không phải ảnh JPG/PNG hợp lệ", "EX-SC-01")
 
 
 def tao_yeu_cau(conn: sqlite3.Connection, tk, can_ho_id: int, tieu_de: str, noi_dung: str, muc_uu_tien: str = "Thuong",
@@ -102,7 +114,7 @@ def lay_yeu_cau(conn: sqlite3.Connection, tk, yc_id: int) -> dict:
                          JOIN khach_thue k ON k.id=y.khach_thue_id WHERE y.id=?""", (yc_id,)).fetchone()
     if yc is None:
         raise KhongCoQuyen("Không tìm thấy yêu cầu")
-    if la_quan_ly(tk) and yc["toa_nha"] != tk["pham_vi"]:
+    if la_quan_ly(tk) and not trong_pham_vi(tk, yc["toa_nha"]):
         raise KhongCoQuyen("Yêu cầu ngoài phạm vi quản lý")
     if la_khach(tk) and yc["khach_thue_id"] != tk["khach_thue_id"]:
         raise KhongCoQuyen("Không có quyền xem yêu cầu này")                     # QT-SC-02
@@ -119,7 +131,8 @@ def danh_sach(conn: sqlite3.Connection, tk, trang_thai: str = "", can_ho_id: int
     sql = """SELECT y.*, c.ma_can_ho, k.ho_ten FROM yeu_cau_sua_chua y JOIN can_ho c ON c.id=y.can_ho_id
              JOIN khach_thue k ON k.id=y.khach_thue_id WHERE """
     if la_quan_ly(tk):
-        sql, ts = sql + "c.toa_nha=?", [tk["pham_vi"]]
+        dk, ts = sql_toa(tk)
+        sql = sql + dk
     else:
         sql, ts = sql + "y.khach_thue_id=?", [tk["khach_thue_id"]]
     if trang_thai:
